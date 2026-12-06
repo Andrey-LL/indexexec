@@ -19,4 +19,24 @@ if (GGML_INDEXEXEC_NATIVE)
     target_compile_definitions(test-indexexec-native PRIVATE IX_NATIVE_EXISTING_ASM=1)
     add_test(NAME test-indexexec-native COMMAND test-indexexec-native)
 
+    add_executable(test-indexexec-graph test-indexexec-graph.cpp)
+    target_link_libraries(test-indexexec-graph PRIVATE ggml)
+    target_compile_features(test-indexexec-graph PRIVATE cxx_std_17)
+    if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(test-indexexec-graph PRIVATE -ffp-contract=off -fno-fast-math)
+        target_compile_options(test-indexexec-native PRIVATE -ffp-contract=off -fno-fast-math)
+    endif()
+    add_test(NAME test-indexexec-graph COMMAND test-indexexec-graph)
+    set_tests_properties(test-indexexec-graph PROPERTIES
+        ENVIRONMENT "GGML_CPU_INDEXEXEC_ACT_PREFILL=q8;GGML_CPU_INDEXEXEC_ACT_DECODE=q8;GGML_CPU_INDEXEXEC_Q8_PREPARE_AVX2=0;GGML_CPU_INDEXEXEC_MASK32_PAIR=0;LLAMA_CPU_GPU_MOE_EXPERT_SPLIT=0")
+    if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$" AND
+        EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../src/ggml-cpu/indexexec-q8-prepare-avx2.h")
+        add_test(NAME test-indexexec-graph-fast-q8 COMMAND test-indexexec-graph)
+        set_tests_properties(test-indexexec-graph-fast-q8 PROPERTIES
+            ENVIRONMENT "GGML_CPU_INDEXEXEC_ACT_PREFILL=q8;GGML_CPU_INDEXEXEC_ACT_DECODE=q8;GGML_CPU_INDEXEXEC_Q8_PREPARE_AVX2=1;GGML_CPU_INDEXEXEC_MASK32_PAIR=0;LLAMA_CPU_GPU_MOE_EXPERT_SPLIT=0")
+        add_test(NAME test-indexexec-graph-pair COMMAND test-indexexec-graph)
+        set_tests_properties(test-indexexec-graph-pair PROPERTIES
+            ENVIRONMENT "GGML_CPU_INDEXEXEC_ACT_PREFILL=q8;GGML_CPU_INDEXEXEC_ACT_DECODE=q8;GGML_CPU_INDEXEXEC_Q8_PREPARE_AVX2=0;GGML_CPU_INDEXEXEC_MASK32_PAIR=1;LLAMA_CPU_GPU_MOE_EXPERT_SPLIT=0")
+    endif()
+
 endif()

@@ -379,6 +379,7 @@ set(variable_set_statements
 ")
 
 set(GGML_SHARED_LIB ${BUILD_SHARED_LIBS})
+set(GGML_INDEXEXEC_PACKAGE ON)
 
 get_cmake_property(all_variables VARIABLES)
 foreach(variable_name IN LISTS all_variables)
