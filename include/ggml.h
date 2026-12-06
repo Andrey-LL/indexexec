@@ -445,7 +445,12 @@ extern "C" {
         GGML_TYPE_IDXEXEC_RESERVED_152 = 152, // Legacy Pair-v6 input for conversion only
         GGML_TYPE_IDXEXEC_STRUCT32 = 153, // IndexedExec Struct32 QR128, output-tiled
         GGML_TYPE_IDXEXEC_MASK32 = 154, // IndexedExec disjoint P/N masks, output-tiled
-        GGML_TYPE_COUNT   = 155,
+        GGML_TYPE_IDXEXEC_MASK32_S64 = 155,  // FP16 weight scale per 64 K values
+        GGML_TYPE_IDXEXEC_MASK32_S128 = 156, // FP16 weight scale per 128 K values
+        GGML_TYPE_IDXEXEC_MASK32_F32T = 157, // one exact FP32 scale per tensor
+        GGML_TYPE_IDXEXEC_MASK32_S32 = 158,  // FP16 weight scale per 32 K values
+        GGML_TYPE_IDXEXEC_MASK32_S16 = 159,  // FP16 weight scale per 16 K values
+        GGML_TYPE_COUNT   = 160,
     };
 
     // precision
