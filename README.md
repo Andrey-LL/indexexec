@@ -50,9 +50,15 @@ Accepted values: `q8`, `l1q8`, `q7`, `q6`, `q5`, `q4`. Lower precision and L1-co
 
 ## Performance
 
+> The figures below predate the source-contract parity fix. They are historical and must be repeated before being attributed to the current release candidate.
+
+
 One CPU-only Maple Mask32 experiment, 100-token prefill, four threads and F16 KV, found 146.6 tokens/s with the original IndexExec Mask32 path and 154.1 tokens/s with optional AVX2 Q8 preparation (+5.2% across 20 paired runs). A separate 40-token decode A/B found 36.1 tokens/s baseline and 35.4 tokens/s with that optimization enabled globally; the paired interval crossed zero. The release path therefore enables this optional optimization only for prefill. These are within-IndexExec results, not a comparison against stock llama.cpp, and do not imply a cross-platform gain. See [benchmarks](docs/BENCHMARKS.md), including raw per-run CSVs.
 
 ### Historical model throughput (not validated as same-output speedups)
+
+> Every model rate in this table predates the source-contract fix and needs a matched rerun before it can describe the current release candidate.
+
 
 The measurements below are historical end-to-end throughput on one i7-6700HQ system (four threads, CPU-only, F16 KV, batch/ubatch 128). They are raw rates, not validated same-output speedups. See the [numerical audit](docs/MODEL_VALIDATION.md) before interpreting them.
 
@@ -67,7 +73,7 @@ The measurements below are historical end-to-end throughput on one i7-6700HQ sys
 
 The prior Maple source-to-target benchmark used a temporary source copy that did not match the actual source: on the audited Qcur matrix, 2,694,852 of 4,194,304 decoded symbols and 31,402 scale-payload bytes differed. Discard its full-logit and throughput results. The actual source-to-Mask32 Qcur weight audit passed; a separate synthetic-Q8 matrix test matched all 256 integer groups and tested FP32 outputs bitwise. See the numerical audit for scope and limits.
 
-The old BitNet path used a specialized I2_S assembly kernel and token-wide symmetric Q8; the current Mask32_F32T path uses Q8_K blocks and the native scale-aware executor. This may explain the observed throughput difference, but the available cross-build measurements do not prove the cause.
+The old BitNet path used a specialized I2_S assembly kernel and token-wide symmetric Q8. The target in the historical cross-build run used the pre-fix generic Mask32 path with Q8_K blocks; it was not a matched kernel comparison. The corrected I2_S-to-Mask32_F32T contract now uses token-wide symmetric Q8 and retains the FP32 tensor scale. Its full-model parity and speed have not yet been rerun.
 
 VoxCPM2's custom TTF test produced byte-identical WAV output for one fixed prompt and showed no stable speed gain. Parakeet Redux produced matching transcripts in five tests but was slower and required temporary graph changes. Details and limitations are in [the benchmark record](docs/BENCHMARKS.md).
 

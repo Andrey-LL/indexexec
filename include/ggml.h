@@ -450,7 +450,12 @@ extern "C" {
         GGML_TYPE_IDXEXEC_MASK32_F32T = 157, // one exact FP32 scale per tensor
         GGML_TYPE_IDXEXEC_MASK32_S32 = 158,  // FP16 weight scale per 32 K values
         GGML_TYPE_IDXEXEC_MASK32_S16 = 159,  // FP16 weight scale per 16 K values
-        GGML_TYPE_COUNT   = 160,
+        // Same packed weight payload, with the source activation/numeric contract encoded in the GGUF type.
+        GGML_TYPE_IDXEXEC_MASK32_S128_Q8_0 = 160, // PTQ1_0 source contract
+        GGML_TYPE_IDXEXEC_MASK32_TOKEN_Q8 = 161,  // token-wide symmetric Q8 source contract
+        GGML_TYPE_IDXEXEC_MASK32_Q8_0 = 162,      // Pair-v6 Q8_0 source contract
+        GGML_TYPE_IDXEXEC_MASK32_TQ12_Q8_K = 163, // TQ1/TQ2 stock Q8_K arithmetic contract
+        GGML_TYPE_COUNT   = 164,
     };
 
     // precision
