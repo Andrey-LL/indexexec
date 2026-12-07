@@ -52,20 +52,20 @@ Accepted values: `q8`, `l1q8`, `q7`, `q6`, `q5`, `q4`. Lower precision and L1-co
 
 One CPU-only Maple Mask32 experiment, 100-token prefill, four threads and F16 KV, found 146.6 tokens/s with the original IndexExec Mask32 path and 154.1 tokens/s with optional AVX2 Q8 preparation (+5.2% across 20 paired runs). A separate 40-token decode A/B found 36.1 tokens/s baseline and 35.4 tokens/s with that optimization enabled globally; the paired interval crossed zero. The release path therefore enables this optional optimization only for prefill. These are within-IndexExec results, not a comparison against stock llama.cpp, and do not imply a cross-platform gain. See [benchmarks](docs/BENCHMARKS.md), including raw per-run CSVs.
 
-### Model throughput observations (output parity still under audit)
+### Historical model throughput (not validated as same-output speedups)
 
 The measurements below are historical end-to-end throughput on one i7-6700HQ system (four threads, CPU-only, F16 KV, batch/ubatch 128). They are raw rates, not validated same-output speedups. See the [numerical audit](docs/MODEL_VALIDATION.md) before interpreting them.
 
 | Model | Weight conversion | Prefill, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Output/comparison status |
 |---|---|---:|---:|---|
-| Medbit 2B embeddings | TQ1_0 → Mask32 | 24.04 → 40.66 | — | Same build; embedding outputs differ bitwise. |
+| Medbit 2B embeddings | TQ1_0 → Mask32 | 24.04 → 40.66 | — | Same build; first Qcur integer sums match, FP32 post-reduction differs. |
 | Hy-MT2 1.8B | STQ1_0 → Struct32 | 68.96 → 112.98 | 5.17 → 27.83 | Different builds; output parity not checked. |
 | Falcon3 1B | I2_V_4 → Mask32 | 93.19 → 152.90 | 8.27 → 39.80 | Different builds; output parity not checked. |
-| Maple Preview | normalized TQ2_0 n0p0 → Mask32 | 91.93 → 153.63 | 25.35 → 39.24 | Same build; full-logit mismatch remains unresolved. |
-| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 → 15.17 | 5.64 → 8.55 | Same build; full-logit mismatch remains unresolved. |
+| Maple Preview | TQ2_0 n0p0 → Mask32 | — | — | Historical source pair was invalid; discard its throughput and logit comparison. |
+| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 → 15.17 | 5.64 → 8.55 | Full outputs differ; first Qcur integer sums match, FP32 post-reduction differs. |
 | BitNet Embedding 0.6B | I2_S → Mask32_F32T | 141.55 → 108.45 | — | Different builds and kernel/activation contracts; not a matched comparison. |
 
-The Maple benchmark used an exact n0p0-normalized temporary source copy; the original GGUF was untouched. The --ternary-code-map option does not change the TQ2_0 CPU dot kernel. The source and target weights/scales were audited separately, but that does not establish model-output parity.
+The prior Maple source-to-target benchmark used a temporary source copy that did not match the actual source: on the audited Qcur matrix, 2,694,852 of 4,194,304 decoded symbols and 31,402 scale-payload bytes differed. Discard its full-logit and throughput results. The actual source-to-Mask32 Qcur weight audit passed; a separate synthetic-Q8 matrix test matched all 256 integer groups and tested FP32 outputs bitwise. See the numerical audit for scope and limits.
 
 The old BitNet path used a specialized I2_S assembly kernel and token-wide symmetric Q8; the current Mask32_F32T path uses Q8_K blocks and the native scale-aware executor. This may explain the observed throughput difference, but the available cross-build measurements do not prove the cause.
 

@@ -1,49 +1,56 @@
-# Model numerical validation status
+# Numerical validation status
 
-Updated 2026-12-07. This note separates exact weight conversion, model-output comparison, and throughput. They are different checks.
+Updated 2026-12-07. This report separates three checks: exact weight storage, matrix arithmetic, and full-model outputs.
 
-## What the conversion audit proves
+## 1. Weight storage
 
-The GGUF audits compare decoded ternary codes and stored scale bits under each model's declared packing contract. They do not prove that the two runtime kernels execute the same arithmetic or produce the same logits. No perplexity result is used as a substitute for exact conversion or output checks.
+For Maple TQ2_0 n0p0 to Mask32, the independent audit of the actual source/target pair found exact agreement on the tested Qcur matrix: 4,194,304 trits and 16,384 FP16 scales.
 
-Maple's source used in the benchmark is a temporary normalized copy, SHA-256 `96691638342a68e8d7f60f32e818053fea2a3453d7832ba07826faf0754839e1`. It was derived from source SHA-256 `221f792cc9760d27a34f449b4229e258fa968a63bd4213993e45d9c0bb477a9e` by canonicalizing the alternate packed zero code according to the fixed `n0p0` model contract. FP16 scales and all other tensor data were kept unchanged. The original source file was not modified. The benchmark therefore did not depend on the `--ternary-code-map` flag; inspection shows that flag is parsed and passed through, but the TQ2_0 CPU dot kernel itself still interprets each code as `q - 1`. Do not use the flag as if it changes the source kernel.
+The temporary “normalized source” used in the earlier full-model comparison was not an exact normalization of the source file available for this audit. On the same Qcur matrix it differs from the actual source in 2,694,852 of 4,194,304 decoded symbols and in 31,402 bytes of scale payload. Therefore the earlier Maple logits and source-to-target throughput numbers do not describe the same model pair and are invalid for parity or speedup claims. The original source-to-Mask32 weight audit and the old normalized-copy run are separate facts.
 
-## Same-runtime output comparisons
+The Bonsai and Medbit matrix traces below also checked the actual matrix codes and scale bits used by those operations. These matrix-level checks do not by themselves establish that every tensor in each complete model was audited in this run.
 
-The source and converted models were loaded sequentially by the same Release Runtime build (`llama.cpp-indexexec` `7c4649f`) with IndexExec `b2e6dd5`, CPU-only, four threads, Q8 activations, F16 KV, batch/ubatch 128. Causal-model checks used the same 128 prompt token IDs and teacher-forced continuation. The comparison records every returned logit; it is not a perplexity test.
+## 2. First matrix operation: integer sums and floating result
 
-| Model | Weight audit | Output comparison | Status |
-|---|---|---|---|
-| Maple Preview | Exact TQ2 `n0p0` trits and FP16 scales after the documented zero-code canonicalization | 25,373,301 / 25,373,312 values differ bitwise; RMS 0.6743, max absolute difference 9.6597; top-1 differs in 0 / 167 rows | **Unresolved numerical mismatch.** The source and target accumulation schedules differ, but that has not been shown to explain this error. |
-| Ternary-Bonsai-8B | Exact PQ2_0 to Mask32_S128 weights and FP16 scales under the fixed model contract | 25,328,661 / 25,328,723 values differ bitwise; RMS 0.1359, max absolute difference 7.2883; top-1 differs in 2 / 167 rows | **Unresolved numerical mismatch.** Enabling `GGML_CPU_PQ2_Q8K_BASELINE_HOIST=1` produced identical comparison statistics. |
-| Medbit 2B embedding | Exact TQ1_0 trits and FP16 scales | 2,560 / 2,560 embedding values differ bitwise; RMS 0.001444, max absolute difference 0.010975, cosine 0.999809 | **Numerical parity not established.** |
+The direct harness compared an independent per-output/per-scale-group INT32 dot reference, the source CPU kernel, and IndexExec scalar and AVX2 paths. Its computational source and IndexExec core/assembly match IndexExec commit e016b2a. No full model was loaded for this harness.
 
-These are correctness mismatches, not accepted tolerances. If the weight trits/scales and activation integer codes/scales are identical, the integer dot product must be identical regardless of how its terms are partitioned, provided there is no overflow. A different chunking of exact integer accumulation cannot explain these results. If scale application or activation quantization differs, then the operation contracts are not identical and that difference must be measured explicitly. Until the first divergent matrix operation is found against an independent integer-dot-and-scale reference, treat the model-output mismatch as a bug or an unverified contract difference. Do not attribute it to harmless FP32 reduction noise or claim output equivalence.
+| Model / operation | Activation input | INT32 group sums | Source kernel vs reference | IndexExec scalar vs AVX2 | First observed difference |
+|---|---|---|---|---|---|
+| Maple, Qcur, first 32 outputs, K=2048 | Deterministic synthetic Q8_K codes and scales; identical input supplied to both paths | All 256 groups exact | Source AVX2 and generic paths: 0 mismatches | Bitwise identical | None; all tested FP32 outputs also match the reference bitwise |
+| Ternary-Bonsai-8B, Qcur, two graph calls | Actual graph activation; Q8_K codes and scales match | All tested group-sum hashes match the independent reference and each other | Source output matches its integer-dot reference | Output hashes match | FP32 scale/reduction result: call 1 RMS abs 3.35038785e-9, max 2.98023224e-8; call 2 RMS abs 3.01472636e-9, max 2.23517418e-8 |
+| Medbit 2B, Qcur | Actual graph activation; Q8_K codes and scales match | All tested group-sum hashes match the independent reference and each other | Source AVX2 output matches the reference | Scalar and SIMD outputs are bitwise identical | FP32 scale/reduction result: 1,975/2,560 outputs differ; RMS abs 1.06170774e-7, max abs 4.76837158e-7, max 906 ULP |
 
-The Maple parity run used the normalized source copy above. It is therefore not invalidated by the unused flag, and its mismatch remains a real unresolved result.
+For Bonsai and Medbit, the checked integer dot products are exact. The first measured matrix-level difference appears after those sums, during floating scale application/reduction. The source and IndexExec paths use different floating reduction schedules. This locates the first divergence; it does not declare the difference acceptable or prove it is the only cause of later full-model divergence.
 
-## Throughput observations and comparability
+For Maple, exact arithmetic was demonstrated only for the stated matrix tile with synthetic Q8 input. It was not tested with the actual activation captured from a valid full-model source run.
 
-The numbers below are historical end-to-end measurements on one i7-6700HQ system (four threads, CPU-only, F16 KV, batch/ubatch 128). Keep the raw rates, but do not describe them as speedups for equivalent outputs while the status column is unresolved.
+## 3. Full-model output comparisons
 
-| Model | Prefill, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Comparability |
+The older full-model runs used Runtime 7c4649f and IndexExec b2e6dd5. They must not be conflated with the direct matrix harness above.
+
+| Model | Historical full-output result | Current interpretation |
+|---|---|---|
+| Maple Preview | 25,373,301 / 25,373,312 values differed bitwise; RMS 0.6743; max abs 9.6597; top-1 matched in 167/167 rows | **Discard.** The source run used the non-equivalent temporary normalized copy described above. No valid full-model source/target parity result is available. |
+| Ternary-Bonsai-8B | 25,328,661 / 25,328,723 values differed bitwise; RMS 0.1359; max abs 7.2883; top-1 differed in 2/167 rows | The output mismatch is real for that run. The first Qcur operation has exact integer sums but a small FP32 post-reduction difference. Propagation through later operations has not been traced. |
+| Medbit 2B embedding | 2,560/2,560 values differed bitwise; RMS 0.001444; max abs 0.010975; cosine 0.999809 | The output mismatch is real for that run. The first Qcur operation has exact integer sums but a small FP32 post-reduction difference. Propagation through later operations has not been traced. |
+
+An exact integer dot product cannot differ because its terms were partitioned differently, provided there is no overflow. That is not what the Bonsai and Medbit matrix traces found: their integer sums match, then their floating results diverge under different scale/reduction schedules. This is an observed implementation difference, not a blanket explanation for the full-model output deltas. No output-equivalence claim or numerical tolerance is established.
+
+## 4. Historical throughput and comparability
+
+These are raw historical rates from one i7-6700HQ system (four threads, CPU-only, F16 KV, batch/ubatch 128). Except for the invalid Maple pair, values are retained as measurements, not validated same-output speedups.
+
+| Model | Prefill, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Status |
 |---|---:|---:|---|
-| Medbit 2B embedding | 24.04 → 40.66 | — | Same build; embedding output differs as above. |
-| Hy-MT2 1.8B | 68.96 → 112.98 | 5.17 → 27.83 | Different Runtime builds; output parity was not checked. |
-| Falcon3 1B | 93.19 → 152.90 | 8.27 → 39.80 | Different Runtime builds; output parity was not checked. |
-| Maple Preview | 91.93 → 153.63 | 25.35 → 39.24 | Same build and normalized source; output mismatch above. |
-| Ternary-Bonsai-8B | 7.88 → 15.17 | 5.64 → 8.55 | Same build; output mismatch above. |
-| BitNet Embedding 0.6B | 141.55 → 108.45 | — | Different builds and different kernel/activation contracts; not an apples-to-apples format comparison. |
+| Medbit 2B embedding | 24.04 → 40.66 | — | Same build; outputs differ. |
+| Hy-MT2 1.8B | 68.96 → 112.98 | 5.17 → 27.83 | Different Runtime builds; output parity not checked. |
+| Falcon3 1B | 93.19 → 152.90 | 8.27 → 39.80 | Different Runtime builds; output parity not checked. |
+| Maple Preview | — | — | Historical rates 91.93 → 153.63 prefill and 25.35 → 39.24 decode are invalid: the source file did not match the target model. |
+| Ternary-Bonsai-8B | 7.88 → 15.17 | 5.64 → 8.55 | Same build; output mismatch remains, first matrix trace locates a small FP32 post-reduction difference. |
+| BitNet Embedding 0.6B | 141.55 → 108.45 | — | Different builds and different kernel/activation contracts; not a matched comparison. |
 
-### Why the BitNet row is not a fair kernel comparison
+The historical BitNet comparison is not a kernel-only A/B. The old I2_S route uses a specialized assembly kernel with token-wide symmetric Q8; Mask32_F32T uses the native scale-aware path with Q8_K blocks and LUT preparation. These are candidate reasons for the measured difference, not measured attribution.
 
-The old source build (`ee717eeb5`) routes I2_S through the older IndexedExec operation path and its specialized `idxexec_x86_avx2_ternary4_ptq1_pair_v6_i2s_token_fma_asm` kernel. That path consumes the source F32 activation vector and uses the token-wide symmetric-Q8 contract. The current build (`7c4649f` / IndexExec `b2e6dd5`) runs Mask32_F32T through the native scale-aware path, which prepares Q8_K blocks and builds their LUTs. The old path also comes from a different Runtime and library build.
+A separate within-IndexExec Q8-preparation A/B is documented in BENCHMARKS.md. It compares two paths on the same converted model and is independent of the invalid Maple source-to-target comparison above.
 
-A specialized old leaf can explain why the historical source path is fast, but the existing data does not isolate that cause. The −23% figure is a cross-build end-to-end observation, not evidence that exact scale preservation or the Mask32 format is intrinsically slower. No same-build kernel A/B or output parity check for BitNet was completed.
-
-## Audio models
-
-- **VoxCPM2:** a fixed-prompt test produced byte-identical WAV output for the source and converted TTF paths. The five-pair timing data showed no stable speed gain; keep it separate from GGUF token-throughput results.
-- **Parakeet Redux:** all five tested transcript hashes matched, while the native path was slower (median 887 ms versus 703 ms). The test required temporary graph reshape changes not present in the release Runtime, so this is not out-of-box support.
-
-No local model paths, prompts, weight files, or activation dumps are included in this report.
+No local model paths, prompts, weight bytes, activation dumps, or raw logits are included here.

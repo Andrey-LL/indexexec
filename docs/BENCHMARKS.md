@@ -1,6 +1,6 @@
 # Benchmarks — preliminary CPU evidence
 
-> **Model-level throughput is not currently an output-equivalence claim.** See [the numerical audit](MODEL_VALIDATION.md) before interpreting source → IndexExec rates. Maple, Bonsai, and Medbit output parity is unresolved; Hy-MT2, Falcon3, and BitNet were measured across different builds. Raw rates below are retained as historical measurements, but no model-level speedup is claimed until the same-math comparison passes.
+> **Model-level throughput is not a same-output speedup claim.** See [the numerical audit](MODEL_VALIDATION.md). The historical Maple source/target pair was invalid and its rates must be discarded. Bonsai and Medbit have real full-output differences; first-matrix traces show exact integer sums but a divergence after floating scale/reduction. Hy-MT2, Falcon3, and BitNet were measured across different builds.
 
 ## Maple: AVX2 Q8 activation preparation
 
@@ -34,37 +34,37 @@ Attach raw per-run CSV and exact commands; record CPU model, clock/power policy,
 
 These are project-reported measurements, not independently reproduced on another host. The CSVs and source/model hashes are included, but a stock llama.cpp comparison is not. Keep the claim limited to this within-IndexExec Maple prefill result.
 
-## Source GGUF versus exact IndexExec recoding (i7-6700HQ, 2026-12-06; Maple follow-up 2026-12-07)
+## Historical source GGUF and IndexExec benchmark runs (i7-6700HQ)
 
 ### Method
 
 - Host: Intel Core i7-6700HQ, x86-64 AVX2, Linux; four threads pinned to CPUs 4–7; CPU-only (`-ngl 0`); governor reported as `powersave`.
 - Workload: five repetitions each. Causal models used separate `pp128` and `tg40` cases (`-p 128 -n 40`, not `-pg`); embeddings used `-embd 1 -p 128 -n 0`. F16 K/V cache, batch/ubatch 128, mmap, Flash Attention off.
 - Speed values in the summary table are medians of the five `tokens/s` samples; parenthesized values are the min–max range. This is a short local comparison, not a confidence interval.
-- The package temperature sensor reached 97 °C during the earlier model runs; sampled CPU frequencies ranged from 0.8 to 3.5 GHz. Background desktop load was present. Maple’s corrected follow-up uses the exact `n0p0` source interpretation and repeated samples; the result remains device-specific and preliminary.
+- The package temperature sensor reached 97 °C during earlier model runs; sampled CPU frequencies ranged from 0.8 to 3.5 GHz. Background desktop load was present. The later Maple audit found that the source file used in the source/target comparison did not match the actual source/target pair; discard those rates.
 - Current IndexExec path: IndexExec source revision `b2e6dd5`, llama.cpp-indexexec runtime revision `7c4649f`, Release CPU build. The `llama-bench` binary SHA-256 is `b95ded5621ea84a2590b86362b74cc26b93dd8287e988bb0b2e387e0b1939d05`.
 - Legacy source path for Hy-MT2, Falcon3, and BitNet: prebuilt Prism Runtime benchmark binary build `ee717eeb5` (build number 10844, Release, `GGML_NATIVE=ON`, `GGML_INDEXED_EXEC=ON`, OpenMP on; binary SHA-256 `453a6f10c3b1921a501f122bfaa217f8ad297fa8a58b52b68ff24fbb49dddbf7`; linked IndexedExec library SHA-256 `f86c9c47567f6ee0b6d19336fa3e63b364e27a0c99d359212c79965292f728a7`). The current release binary rejects these original source encodings. Their rows therefore compare the available source and converted execution paths across different runtime builds; they do not isolate a format-only effect.
 
 ### Results
 
-| Model | Source → native format | Prefill source | Prefill IndexExec | Decode source | Decode IndexExec |
+| Model | Source → native format | Prefill source | Prefill IndexExec | Decode source | Decode IndexExec | Status |
 |---|---|---:|---:|---:|---:|
-| Medbit 2B (embedding) | TQ1_0 → Mask32 | 24.04 (23.98–24.56) | 40.66 (38.24–49.24) | n/a | n/a |
-| Hy-MT2 1.8B | STQ1_0 → Struct32 | 68.96 (65.22–72.09) | 112.98 (101.56–115.94) | 5.17 (4.90–5.21) | 27.83 (26.57–31.86) |
-| Falcon3 1B | I2_V_4 → Mask32 | 93.19 (73.60–94.06) | 152.90 (147.13–160.43) | 8.27 (7.79–8.52) | 39.80 (39.32–40.13) |
-| Maple Preview | TQ2_0 (`n0p0`) + Q4_K head → Mask32 + Q4_K head | 91.93 (81.41–98.48) | 153.63 (120.32–164.14) | 25.35 (16.54–34.91) | 39.24 (35.86–41.96) |
-| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 (7.78–8.22) | 15.17 (13.75–15.52) | 5.64 (5.58–5.99) | 8.55 (7.21–9.21) |
-| BitNet Embedding 0.6B | I2_S → Mask32_F32T | 141.55 (139.78–142.11) | 108.45 (96.01–114.46) | n/a | n/a |
+| Medbit 2B (embedding) | TQ1_0 → Mask32 | 24.04 (23.98–24.56) | 40.66 (38.24–49.24) | n/a | n/a | Same build; outputs differ. |
+| Hy-MT2 1.8B | STQ1_0 → Struct32 | 68.96 (65.22–72.09) | 112.98 (101.56–115.94) | 5.17 (4.90–5.21) | 27.83 (26.57–31.86) | Different Runtime builds; output parity untested. |
+| Falcon3 1B | I2_V_4 → Mask32 | 93.19 (73.60–94.06) | 152.90 (147.13–160.43) | 8.27 (7.79–8.52) | 39.80 (39.32–40.13) | Different Runtime builds; output parity untested. |
+| Maple Preview | TQ2_0 n0p0 + Q4_K head → Mask32 + Q4_K head | 91.93 (81.41–98.48) | 153.63 (120.32–164.14) | 25.35 (16.54–34.91) | 39.24 (35.86–41.96) | INVALID: source copy did not match target model. |
+| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 (7.78–8.22) | 15.17 (13.75–15.52) | 5.64 (5.58–5.99) | 8.55 (7.21–9.21) | Same build; output mismatch. |
+| BitNet Embedding 0.6B | I2_S → Mask32_F32T | 141.55 (139.78–142.11) | 108.45 (96.01–114.46) | n/a | n/a | Different builds and activation contracts. |
 
-All values are tokens/s. Embedding rows report `pp128`, not generation. Converted files were loaded and the applicable exact-conversion verifier had previously passed; no perplexity measurement was performed because the task here was throughput of exact recodings, not a new lossy quantization study. The source and native GGUF sizes and SHA-256 hashes are recorded in [`model-files.csv`](data/model-ab-2026-12-06/model-files.csv). Per-run measurements and sampled telemetry are in [`samples.csv`](data/model-ab-2026-12-06/samples.csv).
+All values are tokens/s; embedding rows report pp128, not generation. These are historical measurements, not validated same-output speedups. The Maple row is invalid and excluded from claims. Per-run measurements are retained in the data directory; no model files or activations are included.
 
-### Maple source-code normalization and follow-up
+### Maple source-pair audit correction
 
-Maple is ternary under its model contract; a packed symbol value of `3` is not treated as evidence of a fourth weight. The source TQ2_0 packing uses the model-specific `n0p0` map; the alternate packed zero code was canonicalized to the other zero code only in a temporary benchmark copy so the generic GGML TQ2 reader sees the same trits. FP16 scales, metadata, and all other tensor bytes were preserved. This is exact codeword normalization, not four-state interpretation or requantization. The original source file was not modified. The source and native Mask32 model were run with the same Release `llama-bench` binary and runtime build.
+The actual Maple TQ2_0 n0p0 source and Mask32 target agree exactly on the audited Qcur matrix: 4,194,304 trits and 16,384 FP16 scales. However, the temporary source copy used for the old benchmark is not an exact normalization of that source. On this same matrix, it differs from the actual source in 2,694,852 of 4,194,304 decoded symbols and in 31,402 scale-payload bytes.
 
-Each path ran five `pp128` and five `tg40` repetitions in one process. The table reports the median and min–max range of those five samples; it is not a paired confidence interval. The CPU ran on four AVX2 threads pinned to CPUs 4–7, F16 KV, batch/ubatch 128, CPU-only, mmap, Flash Attention off. During these follow-up runs the sampled clocks were approximately 3.1–3.3 GHz; the thermal sensor readings varied from 71–88 °C. Treat the result as a local throughput comparison, not a platform-wide guarantee. Raw per-sample values and telemetry are in [`maple-n0p0-repeated.json`](data/model-ab-2026-12-06/maple-n0p0-repeated.json) and [`samples.csv`](data/model-ab-2026-12-06/samples.csv). The original and normalized source SHA-256 values, and the target SHA-256, are in [`model-files.csv`](data/model-ab-2026-12-06/model-files.csv).
+Consequently, the old Maple full-logit comparison and its source-to-target throughput row are invalid. Do not use the reported 91.93 → 153.63 prefill or 25.35 → 39.24 decode rates as a matched-model comparison. A separate direct matrix test used the real Qcur weights with deterministic synthetic Q8_K codes and scales; 256 integer group sums and all tested FP32 outputs matched bitwise across the source and IndexExec paths. This synthetic-input result does not replace a real-activation or full-model test. See the [numerical audit](MODEL_VALIDATION.md) for the full matrix-level findings.
 
-### Scope and limitations
+## Audio models
 
 ### VoxCPM2 speech generation (custom TTF runtime)
 
@@ -81,7 +81,7 @@ A separate fixed-prompt parity check (seed 12345) produced byte-identical WAV fi
 
 GigaAM, T-RSI, PureByte, and ordinary Q4 models have no exact native recoding in these GGML benchmarks. Parakeet Redux is covered below.
 
-The source and target files in each row are the model pairs under test. For source formats accepted by the current IndexExec release binary (Medbit, Maple, Bonsai), both were run with the same binary. For the other source encodings, the documented legacy binary was used only for the original file and the current binary for the converted file. Do not interpret those cross-build rows as a controlled kernel-only comparison. Do not generalize results beyond this laptop and these exact builds.
+The source and target files were run as recorded in each historical row. For Medbit, Maple, and Bonsai the same binary accepted both files, but Maple's temporary source copy was later found not to match the actual source/target pair; its row is invalid. For other source encodings, the documented legacy binary was used only for the original file and the current binary for the converted file. Cross-build rows are not controlled kernel-only comparisons. Do not generalize results beyond this laptop and these exact builds.
 
 
 ## Parakeet Redux (exact recoding; temporary integration)
@@ -93,19 +93,16 @@ Five source/native pairs used the same 7.435-second audio fixture, four pinned C
 The native test required temporary changes in `conformer.cpp` and `streaming_encoder.cpp` to preserve the custom GGML tensor through pointwise-convolution reshapes. Those changes are not in this release candidate. The conversion is exact, but out-of-box Parakeet runtime support is not claimed. Raw paired measurements and conversion counts are in [`parakeet-redux-ab.jsonl`](data/parakeet-redux-ab.jsonl), [`parakeet-redux-ab-summary.json`](data/parakeet-redux-ab-summary.json), and [`parakeet-redux-conversion-validation.json`](data/parakeet-redux-conversion-validation.json).
 
 
-## Model-output parity audit (2026-12-07)
+## Matrix and full-model numerical audit (2026-12-07)
 
-The full comparison used Runtime `7c4649f` and IndexExec `b2e6dd5`, one Release binary, CPU-only, four threads, Q8 activations, F16 KV and batch/ubatch 128. It compared all logits for the same prompt token IDs and teacher-forced continuation. The weight audit and output audit answer different questions.
+The previous Maple full-model run used a source copy that does not match the actual source/target pair. Its logit statistics are discarded. The exact weight audit of the actual Maple source and Mask32 target passes for the tested Qcur matrix, and a synthetic-Q8 direct matrix test matched all 256 INT32 group sums and FP32 outputs bitwise.
 
-| Model | Bitwise-different values | RMS error | Max absolute error | Top-1 rows different | Result |
-|---|---:|---:|---:|---:|---|
-| Maple Preview, normalized `n0p0` source | 25,373,301 / 25,373,312 | 0.674286 | 9.65971 | 0 / 167 | Unresolved; do not describe as harmless FP32 noise. |
-| Ternary-Bonsai-8B | 25,328,661 / 25,328,723 | 0.135903 | 7.28832 | 2 / 167 | Unresolved; PQ2 Q8_K baseline-hoist control gave identical results. |
-| Medbit 2B embedding | 2,560 / 2,560 | 0.00144441 | 0.0109746 | n/a | Numerical parity not established. |
+For Bonsai and Medbit, direct traces used actual graph activations. The Q8_K codes/scales and independent INT32 group sums matched. Source kernels matched the integer-dot reference; IndexExec scalar and SIMD paths matched each other. The first observed matrix-output difference appears only after FP32 scale application/reduction:
 
-Maple's source run used the temporary normalized source file with SHA-256 `96691638342a68e8d7f60f32e818053fea2a3453d7832ba07826faf0754839e1`; the original file was not modified. The normalization implements the model's `n0p0` contract without changing scales. The current `--ternary-code-map` option is not consumed by the TQ2_0 CPU dot kernel, so the normalized input—not that option—made the source run use the intended mapping.
+- Bonsai Qcur, two graph calls: RMS abs 3.35038785e-9 / max 2.98023224e-8, then RMS abs 3.01472636e-9 / max 2.23517418e-8.
+- Medbit Qcur: 1,975/2,560 output values differ; RMS abs 1.06170774e-7, max abs 4.76837158e-7, max 906 ULP.
 
-Source inspection shows different FP32 FMA/reduction schedules between the source and native paths. This is a confirmed implementation difference but not a demonstrated explanation for the observed full-model error. A same-input matrix-operation comparison against an independent integer and scale reference is still required. Do not publish output equivalence or claim that all differences are ordinary rounding.
+This locates the first matrix-level divergence but does not explain every later full-model difference. Bonsai and Medbit full-output comparisons remain mismatches. Integer accumulation partitioning does not cause a different exact integer sum; the measured difference occurs in the later floating scale/reduction stage. No numerical tolerance or output-equivalence claim is established. Details are in the [numerical audit](MODEL_VALIDATION.md).
 
 ### BitNet throughput interpretation
 
