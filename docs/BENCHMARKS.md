@@ -1,6 +1,6 @@
 # Benchmarks — preliminary CPU evidence
 
-> **Model-level throughput is not a same-output speedup claim.** See [the numerical audit](MODEL_VALIDATION.md). The historical Maple source/target pair was invalid and its rates must be discarded. Bonsai and Medbit have real full-output differences; first-matrix traces show exact integer sums but a divergence after floating scale/reduction. Hy-MT2, Falcon3, and BitNet were measured across different builds.
+> **Model-level throughput is not a same-output speedup claim.** See [the numerical audit](MODEL_VALIDATION.md). The historical Maple source/target pair was invalid and its rates must be discarded. Bonsai and Medbit have real full-output differences. Separate Qcur matrix probes show exact integer sums followed by a floating scale/reduction difference; the Medbit embedding mismatch is a separate GET_ROWS result. Hy-MT2, Falcon3, and BitNet were measured across different builds.
 
 ## Maple: AVX2 Q8 activation preparation
 
@@ -97,12 +97,12 @@ The native test required temporary changes in `conformer.cpp` and `streaming_enc
 
 The previous Maple full-model run used a source copy that does not match the actual source/target pair. Its logit statistics are discarded. The exact weight audit of the actual Maple source and Mask32 target passes for the tested Qcur matrix, and a synthetic-Q8 direct matrix test matched all 256 INT32 group sums and FP32 outputs bitwise.
 
-For Bonsai and Medbit, direct traces used actual graph activations. The Q8_K codes/scales and independent INT32 group sums matched. Source kernels matched the integer-dot reference; IndexExec scalar and SIMD paths matched each other. The first observed matrix-output difference appears only after FP32 scale application/reduction:
+For Bonsai and Medbit, separate Qcur matrix traces used actual graph activations. The Q8_K codes/scales and independent INT32 group sums matched. Source kernels matched the integer-dot reference; IndexExec scalar and SIMD paths matched each other. In those Qcur matmul checks, the first observed output difference appears only after FP32 scale application/reduction:
 
 - Bonsai Qcur, two graph calls: RMS abs 3.35038785e-9 / max 2.98023224e-8, then RMS abs 3.01472636e-9 / max 2.23517418e-8.
 - Medbit Qcur: 1,975/2,560 output values differ; RMS abs 1.06170774e-7, max abs 4.76837158e-7, max 906 ULP.
 
-This locates the first matrix-level divergence but does not explain every later full-model difference. Bonsai and Medbit full-output comparisons remain mismatches. Integer accumulation partitioning does not cause a different exact integer sum; the measured difference occurs in the later floating scale/reduction stage. No numerical tolerance or output-equivalence claim is established. Details are in the [numerical audit](MODEL_VALIDATION.md).
+This locates the difference in the tested Qcur matmul only; it does not locate the first divergent node of either full graph or explain every full-model output difference. In particular, the Medbit comparison is an embedding-output test whose recorded result is produced by GET_ROWS; the Qcur matmul check is separate and does not explain it. Integer accumulation partitioning does not cause a different exact integer sum; the measured Qcur difference occurs in the later floating scale/reduction stage. No numerical tolerance or output-equivalence claim is established. Details are in the [numerical audit](MODEL_VALIDATION.md).
 
 ### BitNet throughput interpretation
 

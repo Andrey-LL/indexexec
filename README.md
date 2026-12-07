@@ -58,11 +58,11 @@ The measurements below are historical end-to-end throughput on one i7-6700HQ sys
 
 | Model | Weight conversion | Prefill, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Output/comparison status |
 |---|---|---:|---:|---|
-| Medbit 2B embeddings | TQ1_0 → Mask32 | 24.04 → 40.66 | — | Same build; first Qcur integer sums match, FP32 post-reduction differs. |
+| Medbit 2B embeddings | TQ1_0 → Mask32 | 24.04 → 40.66 | — | Same build; recorded embedding GET_ROWS outputs differ. |
 | Hy-MT2 1.8B | STQ1_0 → Struct32 | 68.96 → 112.98 | 5.17 → 27.83 | Different builds; output parity not checked. |
 | Falcon3 1B | I2_V_4 → Mask32 | 93.19 → 152.90 | 8.27 → 39.80 | Different builds; output parity not checked. |
 | Maple Preview | TQ2_0 n0p0 → Mask32 | — | — | Historical source pair was invalid; discard its throughput and logit comparison. |
-| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 → 15.17 | 5.64 → 8.55 | Full outputs differ; first Qcur integer sums match, FP32 post-reduction differs. |
+| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 → 15.17 | 5.64 → 8.55 | Full outputs differ; separate Qcur test has exact integer sums and a small FP32 post-reduction difference. |
 | BitNet Embedding 0.6B | I2_S → Mask32_F32T | 141.55 → 108.45 | — | Different builds and kernel/activation contracts; not a matched comparison. |
 
 The prior Maple source-to-target benchmark used a temporary source copy that did not match the actual source: on the audited Qcur matrix, 2,694,852 of 4,194,304 decoded symbols and 31,402 scale-payload bytes differed. Discard its full-logit and throughput results. The actual source-to-Mask32 Qcur weight audit passed; a separate synthetic-Q8 matrix test matched all 256 integer groups and tested FP32 outputs bitwise. See the numerical audit for scope and limits.
