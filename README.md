@@ -52,21 +52,24 @@ Accepted values: `q8`, `l1q8`, `q7`, `q6`, `q5`, `q4`. Lower precision and L1-co
 
 One CPU-only Maple Mask32 experiment, 100-token prefill, four threads and F16 KV, found 146.6 tokens/s with the original IndexExec Mask32 path and 154.1 tokens/s with optional AVX2 Q8 preparation (+5.2% across 20 paired runs). A separate 40-token decode A/B found 36.1 tokens/s baseline and 35.4 tokens/s with that optimization enabled globally; the paired interval crossed zero. The release path therefore enables this optional optimization only for prefill. These are within-IndexExec results, not a comparison against stock llama.cpp, and do not imply a cross-platform gain. See [benchmarks](docs/BENCHMARKS.md), including raw per-run CSVs.
 
-### Original GGUF versus exact IndexExec recoding
+### Model throughput observations (output parity still under audit)
 
-CPU-only runs on an Intel Core i7-6700HQ (4 threads) compared the locally downloaded source GGUF with its exact Mask32 or Struct32 recoding. Values below are medians of five runs: `pp128` is 128-token prefill and `tg40` is a separate 40-token generation test. F16 KV, batch/ubatch 128, mmap, and no GPU offload were used. All ternary matrix weights follow each model’s packing/runtime contract; a packed symbol value of `3` alone does not imply a fourth weight value.
+The measurements below are historical end-to-end throughput on one i7-6700HQ system (four threads, CPU-only, F16 KV, batch/ubatch 128). They are raw rates, not validated same-output speedups. See the [numerical audit](docs/MODEL_VALIDATION.md) before interpreting them.
 
-| Model | Weight recoding | Prefill, source → IndexExec | Decode, source → IndexExec |
-|---|---|---:|---:|
-| Medbit 2B (embedding) | TQ1_0 → Mask32 | 24.04 → 40.66 tok/s (+69%) | — |
-| Hy-MT2 1.8B | STQ1_0 → Struct32 | 68.96 → 112.98 tok/s (+64%) | 5.17 → 27.83 tok/s (5.4×) |
-| Falcon3 1B | I2_V_4 → Mask32 | 93.19 → 152.90 tok/s (+64%) | 8.27 → 39.80 tok/s (4.8×) |
-| Maple Preview | TQ2_0 (`n0p0`) + Q4_K head → Mask32 + Q4_K head | 91.93 → 153.63 tok/s (+67%) | 25.35 → 39.24 tok/s (+55%) |
-| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 → 15.17 tok/s (+92%) | 5.64 → 8.55 tok/s (+52%) |
-| BitNet Embedding 0.6B | I2_S → Mask32_F32T | 141.55 → 108.45 tok/s (−23%) | — |
+| Model | Weight conversion | Prefill, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Output/comparison status |
+|---|---|---:|---:|---|
+| Medbit 2B embeddings | TQ1_0 → Mask32 | 24.04 → 40.66 | — | Same build; embedding outputs differ bitwise. |
+| Hy-MT2 1.8B | STQ1_0 → Struct32 | 68.96 → 112.98 | 5.17 → 27.83 | Different builds; output parity not checked. |
+| Falcon3 1B | I2_V_4 → Mask32 | 93.19 → 152.90 | 8.27 → 39.80 | Different builds; output parity not checked. |
+| Maple Preview | normalized TQ2_0 n0p0 → Mask32 | 91.93 → 153.63 | 25.35 → 39.24 | Same build; full-logit mismatch remains unresolved. |
+| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 → 15.17 | 5.64 → 8.55 | Same build; full-logit mismatch remains unresolved. |
+| BitNet Embedding 0.6B | I2_S → Mask32_F32T | 141.55 → 108.45 | — | Different builds and kernel/activation contracts; not a matched comparison. |
 
-These are machine-specific medians from five within-process repetitions per path, not paired confidence intervals or general speed claims. Maple source codes were interpreted under its ternary `n0p0` mapping; the alternate packed zero code was canonicalized to the other zero code, with all scales unchanged. The source GGUF itself was not modified. For Hy-MT2, Falcon3, and BitNet, the source format was measured with the existing legacy Runtime binary because this release candidate does not load those source encodings; the converted model used the current IndexExec Runtime. Those three rows compare complete available execution paths across builds, not the weight format in isolation. VoxCPM2 speech generation uses its custom TTF graph/runtime, so it is reported separately in [the benchmark record](docs/BENCHMARKS.md), not as llama.cpp token throughput. Its rows5 ternary matrices were recoded exactly to Mask32; the separate VAE file was kept byte-identical. Full conditions, per-run samples, and model hashes are in the benchmark record.
+The Maple benchmark used an exact n0p0-normalized temporary source copy; the original GGUF was untouched. The --ternary-code-map option does not change the TQ2_0 CPU dot kernel. The source and target weights/scales were audited separately, but that does not establish model-output parity.
 
+The old BitNet path used a specialized I2_S assembly kernel and token-wide symmetric Q8; the current Mask32_F32T path uses Q8_K blocks and the native scale-aware executor. This may explain the observed throughput difference, but the available cross-build measurements do not prove the cause.
+
+VoxCPM2's custom TTF test produced byte-identical WAV output for one fixed prompt and showed no stable speed gain. Parakeet Redux produced matching transcripts in five tests but was slower and required temporary graph changes. Details and limitations are in [the benchmark record](docs/BENCHMARKS.md).
 
 Parakeet Redux was also recoded exactly to `Mask32_S128`. Five audio source/native pairs produced matching transcripts, but the native path was slower in this test (887 ms versus 703 ms median processing time). The test used temporary reshape support not yet present in the release Runtime, so this is not an out-of-box compatibility claim. See [the benchmark record](docs/BENCHMARKS.md).
 ## Attribution and license
