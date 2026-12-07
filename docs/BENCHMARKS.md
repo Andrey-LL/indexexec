@@ -1,6 +1,6 @@
 # Benchmarks — preliminary CPU evidence
 
-> **These are pre-contract-fix measurements.** Source-specific activation and FP32 reduction paths have since changed; rerun the model A/B before treating any rate below as current-release performance. Model-level throughput is not a same-output speedup claim. See [the numerical audit](MODEL_VALIDATION.md). The historical Maple source/target pair was invalid and its rates must be discarded. Bonsai and Medbit have real full-output differences. Separate Qcur matrix probes show exact integer sums followed by a floating scale/reduction difference; the Medbit embedding mismatch is a separate GET_ROWS result. Hy-MT2, Falcon3, and BitNet were measured across different builds.
+> **Model-level throughput is not a same-output speedup claim.** See [the numerical audit](MODEL_VALIDATION.md). The historical Maple source/target pair was invalid and its rates must be discarded. Bonsai and Medbit have real full-output differences. Separate Qcur matrix probes show exact integer sums followed by a floating scale/reduction difference; the Medbit embedding mismatch is a separate GET_ROWS result. Hy-MT2, Falcon3, and BitNet were measured across different builds.
 
 ## Maple: AVX2 Q8 activation preparation
 
@@ -106,7 +106,7 @@ This locates the difference in the tested Qcur matmul only; it does not locate t
 
 ### BitNet throughput interpretation
 
-The historical 141.55 → 108.45 tok/s BitNet embedding row is cross-build and not a matched kernel comparison. The old I2_S route uses the specialized `idxexec_x86_avx2_ternary4_ptq1_pair_v6_i2s_token_fma_asm` path with token-wide symmetric Q8 from F32 input. The target binary in that historical run used the pre-fix generic Mask32 path with Q8_K blocks and LUT preparation. The corrected I2_S-to-Mask32_F32T contract now uses token-wide symmetric Q8 and preserves the FP32 tensor scale. No same-build A/B, full-model parity, or corrected-path throughput check has been completed; the old result does not attribute the speed difference.
+The historical 141.55 → 108.45 tok/s BitNet embedding row is cross-build and not a matched kernel comparison. The old I2_S route uses the specialized `idxexec_x86_avx2_ternary4_ptq1_pair_v6_i2s_token_fma_asm` path with token-wide symmetric Q8 from F32 input. The current Mask32_F32T route uses the native scale-aware path, Q8_K blocks and LUT preparation. This is a plausible performance explanation, not a measured attribution; no same-build A/B or output parity check was completed.
 
 A fresh Maple speed repeat on 2026-12-07 was rejected because the host was paging heavily with swap nearly full and the samples were unstable. It is not included in the speed claims.
 

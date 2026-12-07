@@ -11,12 +11,6 @@ The following describes the existing IndexExec private type assignments, not sta
 | Mask32_F32T | 157 | same Mask32 codes | one FP32 per tensor | code plane plus 4-byte scale footer |
 | Mask32_S32 | 158 | same Mask32 codes | FP16 per 32 K values | same code plane, exact source scales |
 | Mask32_S16 | 159 | same Mask32 codes | FP16 per 16 K values | same code plane, exact source scales |
-| Mask32_S128_Q8_0 | 160 | same Mask32 codes as S128 | FP16 per 128 K values | S128 payload; Q8_0 activation contract |
-| Mask32_TOKEN_Q8 | 161 | same Mask32 codes | FP16 per 256 K values | Mask32 payload; token-wide symmetric Q8 contract |
-| Mask32_Q8_0 | 162 | same Mask32 codes | FP16 per 256 K values | Mask32 payload; Q8_0 activation contract |
-| Mask32_TQ12_Q8_K | 163 | same Mask32 codes | FP16 per 256 K values | Mask32 payload; stock TQ1/TQ2 Q8_K arithmetic contract |
-
-Types 160–163 are execution-contract selectors, not new packed weight encodings: each stores the same code and scale bytes as its base Mask32 layout. The type ID preserves the source activation quantization and, for TQ1/TQ2, the stock floating lane-reduction schedule. Do not relabel an alias as its base type when writing GGUF; that would select a different computation. Q8 mode is the stock-parity contract. Optional L1-Q8 and lower-bit activation modes intentionally select different activation values and are outside exact source parity.
 
 All layouts use output tiles of 32 channels. The Mask32 code plane is unchanged across scale variants: each weight is still represented by disjoint positive/negative masks. For a finite FP16 group size G, all code blocks for a tensor are stored first, followed by the FP16 scale plane. Each output tile stores K*8 code bytes and (K/G)*64 scale bytes. K must be divisible by G. Partial output tiles add padding. For G=256 this is 2.0625 bits per weight, excluding GGUF metadata/alignment; smaller scale groups use more scale bytes. Mask32_F32T stores the code plane followed by one exact 4-byte FP32 tensor scale.
 

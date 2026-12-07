@@ -12,12 +12,6 @@ The Bonsai and Medbit matrix traces below also checked the actual matrix codes a
 
 ## 2. Direct matrix arithmetic checks
 
-The results in this section are historical and predate the source-contract fix
-in section 2.1. They describe the earlier generic Mask32 floating reduction,
-not the current candidate.
-
-The results in this section are historical and predate the source-contract fix in section 2.1. They describe the earlier generic Mask32 floating reduction and must not be read as results for the current candidate.
-
 The direct harness compared an independent per-output/per-scale-group INT32 dot reference, the source CPU kernel, and IndexExec scalar and AVX2 paths. Its computational source and IndexExec core/assembly match IndexExec commit e016b2a. No full model was loaded for this harness.
 
 | Model / operation | Activation input | INT32 group sums | Source kernel vs reference | IndexExec scalar vs AVX2 | First observed difference |
@@ -29,32 +23,6 @@ The direct harness compared an independent per-output/per-scale-group INT32 dot 
 For Bonsai and Medbit, the checked integer dot products are exact. The first measured matrix-level difference appears after those sums, during floating scale application/reduction. The source and IndexExec paths use different floating reduction schedules. This locates the first divergence; it does not declare the difference acceptable or prove it is the only cause of later full-model divergence.
 
 For Maple, exact arithmetic was demonstrated only for the stated matrix tile with synthetic Q8 input. It was not tested with the actual activation captured from a valid full-model source run. The Medbit Qcur diagnostic is a separate matmul check; it is not the operation that produced the Medbit embedding result.
-
-## 2.1 Source execution-contract checks (2026-12-07)
-
-The corrected native path selects the source activation quantization and FP32
-reduction schedule while keeping the packed Mask32 weight payload unchanged.
-The Release test invokes the stock CPU graph or `vec_dot` for the source tensor
-and compares it bitwise with the converted Mask32 graph using the same
-quantized activation bytes. It covers TQ1_0 (K=256, 512), TQ2_0 (K=512),
-Q2_0 (K=256), PQ2_0 (K=128, 256, 384, including the Q8_K baseline-hoist
-path), and PTQ1_0 (K=384). Additional cases start with F32 inputs and use the
-stock activation quantizer before comparison. Two more graph cases compare
-the I2_V_4 token-Q8 and Pair-v6 Q8_0 contracts against independent integer-dot
-references. All 19 synthetic cases passed on the local AVX2 Release build.
-IndexExec CTest passed 5/5; Runtime bundled CTest passed 3/3 including the
-converter; the same graph and parity checks passed with the installed package
-through `LLAMA_USE_SYSTEM_GGML`, and its converter test passed separately.
-The four IndexExec parity/graph tests also passed with AddressSanitizer and
-UndefinedBehaviorSanitizer enabled; that run found and led to a fix for an
-unaligned token-scale workspace offset.
-
-These tests use synthetic matrices with exact, varied FP16 scales and a partial
-N tile. They cover only the listed matrix paths and independent references for
-the two custom contracts; they do not compare against the original specialized
-I2_S, I2_V_4, or Pair-v6 kernels. Full-model outputs, audio models, and
-performance remain untested. No model-equivalence or speedup claim follows
-from these matrix tests.
 
 ## 3. Full-model output comparisons
 
@@ -79,15 +47,9 @@ These are raw historical rates from one i7-6700HQ system (four threads, CPU-only
 | Falcon3 1B | 93.19 → 152.90 | 8.27 → 39.80 | Different Runtime builds; output parity not checked. |
 | Maple Preview | — | — | Historical rates 91.93 → 153.63 prefill and 25.35 → 39.24 decode are invalid: the source file did not match the target model. |
 | Ternary-Bonsai-8B | 7.88 → 15.17 | 5.64 → 8.55 | Same build; output mismatch remains, first matrix trace locates a small FP32 post-reduction difference. |
-| BitNet Embedding 0.6B | 141.55 → 108.45 | — | Historical cross-build result from the pre-fix target path; not a matched comparison. |
+| BitNet Embedding 0.6B | 141.55 → 108.45 | — | Different builds and different kernel/activation contracts; not a matched comparison. |
 
-The historical BitNet comparison is not a kernel-only A/B. The old I2_S route
-uses a specialized assembly kernel with token-wide symmetric Q8. The target
-binary in that historical run used the pre-fix generic Mask32 path with Q8_K
-blocks and LUT preparation. The corrected I2_S-to-Mask32_F32T contract now
-uses token-wide symmetric Q8 and preserves the FP32 tensor scale. No matched
-full-model parity or speed rerun has been completed for that corrected path;
-the old throughput difference does not explain its performance.
+The historical BitNet comparison is not a kernel-only A/B. The old I2_S route uses a specialized assembly kernel with token-wide symmetric Q8; Mask32_F32T uses the native scale-aware path with Q8_K blocks and LUT preparation. These are candidate reasons for the measured difference, not measured attribution.
 
 A separate within-IndexExec Q8-preparation A/B is documented in BENCHMARKS.md. It compares two paths on the same converted model and is independent of the invalid Maple source-to-target comparison above.
 
