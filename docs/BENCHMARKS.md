@@ -1,5 +1,7 @@
 # Benchmarks — preliminary CPU evidence
 
+> **Model-level throughput is not currently an output-equivalence claim.** See [the numerical audit](MODEL_VALIDATION.md) before interpreting source → IndexExec rates. Maple, Bonsai, and Medbit output parity is unresolved; Hy-MT2, Falcon3, and BitNet were measured across different builds. Raw rates below are retained as historical measurements, but no model-level speedup is claimed until the same-math comparison passes.
+
 ## Maple: AVX2 Q8 activation preparation
 
 Reported experiment: CPU-only, 100-token prefill, no generation, 4 threads, F16 KV, batch/ubatch 128, 20 alternating pairs per variant. Model family: Maple, converted to Mask32. These are measurements reported by the project tester, not independently reproduced for this publication package.
@@ -89,3 +91,25 @@ Parakeet Redux's 264 packed ternary matrices and FP16 scales were converted to `
 Five source/native pairs used the same 7.435-second audio fixture, four pinned CPU threads, and the same temporary Parakeet runtime build. All five transcript hashes matched. The source author's ternary kernels had median processing time **702.87 ms** (RTFx 10.58); the native IndexExec path had **887.02 ms** (RTFx 8.38). The paired median RTFx ratio was 0.788, about 21% lower throughput for the native path in this test. This is a measured regression, not an acceleration claim.
 
 The native test required temporary changes in `conformer.cpp` and `streaming_encoder.cpp` to preserve the custom GGML tensor through pointwise-convolution reshapes. Those changes are not in this release candidate. The conversion is exact, but out-of-box Parakeet runtime support is not claimed. Raw paired measurements and conversion counts are in [`parakeet-redux-ab.jsonl`](data/parakeet-redux-ab.jsonl), [`parakeet-redux-ab-summary.json`](data/parakeet-redux-ab-summary.json), and [`parakeet-redux-conversion-validation.json`](data/parakeet-redux-conversion-validation.json).
+
+
+## Model-output parity audit (2026-12-07)
+
+The full comparison used Runtime `7c4649f` and IndexExec `b2e6dd5`, one Release binary, CPU-only, four threads, Q8 activations, F16 KV and batch/ubatch 128. It compared all logits for the same prompt token IDs and teacher-forced continuation. The weight audit and output audit answer different questions.
+
+| Model | Bitwise-different values | RMS error | Max absolute error | Top-1 rows different | Result |
+|---|---:|---:|---:|---:|---|
+| Maple Preview, normalized `n0p0` source | 25,373,301 / 25,373,312 | 0.674286 | 9.65971 | 0 / 167 | Unresolved; do not describe as harmless FP32 noise. |
+| Ternary-Bonsai-8B | 25,328,661 / 25,328,723 | 0.135903 | 7.28832 | 2 / 167 | Unresolved; PQ2 Q8_K baseline-hoist control gave identical results. |
+| Medbit 2B embedding | 2,560 / 2,560 | 0.00144441 | 0.0109746 | n/a | Numerical parity not established. |
+
+Maple's source run used the temporary normalized source file with SHA-256 `96691638342a68e8d7f60f32e818053fea2a3453d7832ba07826faf0754839e1`; the original file was not modified. The normalization implements the model's `n0p0` contract without changing scales. The current `--ternary-code-map` option is not consumed by the TQ2_0 CPU dot kernel, so the normalized input—not that option—made the source run use the intended mapping.
+
+Source inspection shows different FP32 FMA/reduction schedules between the source and native paths. This is a confirmed implementation difference but not a demonstrated explanation for the observed full-model error. A same-input matrix-operation comparison against an independent integer and scale reference is still required. Do not publish output equivalence or claim that all differences are ordinary rounding.
+
+### BitNet throughput interpretation
+
+The historical 141.55 → 108.45 tok/s BitNet embedding row is cross-build and not a matched kernel comparison. The old I2_S route uses the specialized `idxexec_x86_avx2_ternary4_ptq1_pair_v6_i2s_token_fma_asm` path with token-wide symmetric Q8 from F32 input. The current Mask32_F32T route uses the native scale-aware path, Q8_K blocks and LUT preparation. This is a plausible performance explanation, not a measured attribution; no same-build A/B or output parity check was completed.
+
+A fresh Maple speed repeat on 2026-12-07 was rejected because the host was paging heavily with swap nearly full and the samples were unstable. It is not included in the speed claims.
+
