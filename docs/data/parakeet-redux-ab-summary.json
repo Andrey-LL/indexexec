@@ -1,0 +1,27 @@
+{
+  "pairs": 5,
+  "fixture_transcript_hashes_equal": true,
+  "target_native_trace_all_runs": true,
+  "source_proc_ms_median": 702.87,
+  "source_proc_ms_range": [
+    661.375,
+    840.432
+  ],
+  "target_proc_ms_median": 887.019,
+  "target_proc_ms_range": [
+    807.44,
+    1067.128
+  ],
+  "source_rtfx_median": 10.578058531449628,
+  "target_rtfx_median": 8.382007600739104,
+  "paired_target_source_rtfx_ratio": [
+    0.7469553019192755,
+    0.8582916377687506,
+    0.7456153701329961,
+    0.8377011446438848,
+    0.7875643784063395
+  ],
+  "paired_ratio_median": 0.7875643784063395,
+  "target_speedup_percent": -20.76043466938138,
+  "raw": "parakeet-redux-ab.jsonl"
+}

@@ -1,0 +1,148 @@
+{
+  "model": "BitNet Embedding 0.6B",
+  "variant": "source-old-runtime",
+  "binary_mtime": "2026-11-26",
+  "threads": 4,
+  "repetitions": 5,
+  "workload": "embedding pp128",
+  "before": {
+    "pkg_temp_c": 76.0,
+    "cpu_freq_mhz": [
+      3178.424,
+      3274.359,
+      3203.056,
+      3301.218
+    ]
+  },
+  "telemetry_samples": [
+    {
+      "pkg_temp_c": 71.0,
+      "cpu_freq_mhz": [
+        1671.552,
+        3099.451,
+        3182.368,
+        2162.649
+      ]
+    },
+    {
+      "pkg_temp_c": 74.0,
+      "cpu_freq_mhz": [
+        3136.905,
+        3105.175,
+        3228.642,
+        3132.115
+      ]
+    },
+    {
+      "pkg_temp_c": 60.0,
+      "cpu_freq_mhz": [
+        3100.524,
+        3100.521,
+        3234.742,
+        3138.295
+      ]
+    },
+    {
+      "pkg_temp_c": 83.0,
+      "cpu_freq_mhz": [
+        3100.002,
+        3099.991,
+        3099.985,
+        3100.005
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2799.975,
+        2799.989,
+        2800.035,
+        2800.005
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2883.287,
+        2883.314,
+        2883.247,
+        2883.412
+      ]
+    }
+  ],
+  "after": {
+    "pkg_temp_c": 79.0,
+    "cpu_freq_mhz": [
+      3102.011,
+      3197.527,
+      3283.5,
+      3259.717
+    ]
+  },
+  "elapsed_s": 13.727,
+  "returncode": 0,
+  "rows": [
+    {
+      "build_commit": "ee717eeb5",
+      "build_number": 10844,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "BitNet Embedding 0.6B / original",
+      "model_type": "qwen3 0.6B Q1_0",
+      "model_size": 421976192,
+      "model_n_params": 596336640,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": true,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:31:14Z",
+      "avg_ns": 906728789,
+      "stddev_ns": 6261556,
+      "avg_ts": 141.172166,
+      "stddev_ts": 0.971655,
+      "samples_ns": [
+        915744760,
+        902371271,
+        904281642,
+        910527826,
+        900718450
+      ],
+      "samples_ts": [
+        139.777,
+        141.848,
+        141.549,
+        140.578,
+        142.109
+      ]
+    }
+  ],
+  "runtime_build_commit": "ee717eeb5",
+  "runtime_build_number": 10844,
+  "runtime_binary_sha256": "453a6f10c3b1921a501f122bfaa217f8ad297fa8a58b52b68ff24fbb49dddbf7",
+  "runtime_binary_mtime": "2026-11-26",
+  "legacy_indexed_exec_library_sha256": "f86c9c47567f6ee0b6d19336fa3e63b364e27a0c99d359212c79965292f728a7",
+  "runtime_binary_note": "Existing prebuilt binary; it does not match the currently dirty runtime worktree."
+}

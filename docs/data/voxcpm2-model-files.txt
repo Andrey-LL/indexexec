@@ -1,0 +1,11 @@
+VoxCPM2 source TTF
+  bytes: 826943424
+  SHA-256: 730464f6d264c9269f8d75333ca0a74f5aee256d6f5e39bab9e2c728fdd744c1
+
+VoxCPM2 exact Mask32 TTF
+  bytes: 971171552
+  SHA-256: 95899710cd72fc2638cb11c67215070190c3ce0ae42918abbae28257a5874d71
+
+Separate VAE TTF (source and copied output are byte-identical)
+  bytes: 100427904
+  SHA-256: ce6d36b699e098dc2091d8e7b4134e6e3f8e1686169234b054781d6d1546a224

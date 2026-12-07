@@ -1,0 +1,10 @@
+{
+  "source_tensors": 971,
+  "target_tensors": 707,
+  "converted_linears": 264,
+  "exact_trit_count": 603979776,
+  "exact_fp16_scale_count": 4718592,
+  "nonweight_tensors_bit_identical": 443,
+  "target_file_bytes": 243377760,
+  "failures": []
+}

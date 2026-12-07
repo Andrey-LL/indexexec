@@ -1,0 +1,263 @@
+{
+  "model": "Falcon3 1B",
+  "variant": "native",
+  "threads": 4,
+  "repetitions": 5,
+  "workload": "separate pp128 and tg40",
+  "before": {
+    "pkg_temp_c": 73.0,
+    "cpu_freq_mhz": [
+      3153.586,
+      3281.029,
+      3287.347,
+      3277.976
+    ]
+  },
+  "telemetry_samples": [
+    {
+      "pkg_temp_c": 57.0,
+      "cpu_freq_mhz": [
+        3100.129,
+        3201.855,
+        3137.395,
+        3183.356
+      ]
+    },
+    {
+      "pkg_temp_c": 58.0,
+      "cpu_freq_mhz": [
+        3174.522,
+        3200.067,
+        3134.437,
+        3105.387
+      ]
+    },
+    {
+      "pkg_temp_c": 57.0,
+      "cpu_freq_mhz": [
+        3121.081,
+        3100.066,
+        3156.196,
+        3122.98
+      ]
+    },
+    {
+      "pkg_temp_c": 59.0,
+      "cpu_freq_mhz": [
+        3102.646,
+        3109.656,
+        3099.848,
+        3100.597
+      ]
+    },
+    {
+      "pkg_temp_c": 65.0,
+      "cpu_freq_mhz": [
+        3252.061,
+        3161.232,
+        3251.644,
+        3170.478
+      ]
+    },
+    {
+      "pkg_temp_c": 71.0,
+      "cpu_freq_mhz": [
+        3132.662,
+        3264.444,
+        3298.334,
+        3214.723
+      ]
+    },
+    {
+      "pkg_temp_c": 56.0,
+      "cpu_freq_mhz": [
+        3160.626,
+        3301.928,
+        3165.595,
+        3282.749
+      ]
+    },
+    {
+      "pkg_temp_c": 57.0,
+      "cpu_freq_mhz": [
+        3156.544,
+        3140.928,
+        3261.976,
+        1390.933
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2800.011,
+        2800.006,
+        2799.994,
+        2800.003
+      ]
+    },
+    {
+      "pkg_temp_c": 97.0,
+      "cpu_freq_mhz": [
+        2900.004,
+        2899.998,
+        2899.973,
+        2899.972
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2845.075,
+        2845.027,
+        2845.031,
+        2799.986
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        3005.119,
+        3005.131,
+        3005.148,
+        3005.128
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        3022.514,
+        3022.466,
+        3022.482,
+        3022.469
+      ]
+    }
+  ],
+  "after": {
+    "pkg_temp_c": 86.0,
+    "cpu_freq_mhz": [
+      3170.783,
+      3238.221,
+      3141.886,
+      3216.933
+    ]
+  },
+  "elapsed_s": 27.319,
+  "returncode": 0,
+  "rows": [
+    {
+      "build_commit": "7c4649f",
+      "build_number": 2,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "Falcon3 1B / native",
+      "model_type": "llama ?B I2_V_4 - base-3 ternary tiles",
+      "model_size": 663462392,
+      "model_n_params": 1669408894,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:07:43Z",
+      "avg_ns": 838565831,
+      "stddev_ns": 28338253,
+      "avg_ts": 152.782712,
+      "stddev_ts": 5.222842,
+      "samples_ns": [
+        837161408,
+        827919543,
+        859898606,
+        869971597,
+        797878002
+      ],
+      "samples_ts": [
+        152.898,
+        154.604,
+        148.855,
+        147.131,
+        160.426
+      ]
+    },
+    {
+      "build_commit": "7c4649f",
+      "build_number": 2,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "Falcon3 1B / native",
+      "model_type": "llama ?B I2_V_4 - base-3 ternary tiles",
+      "model_size": 663462392,
+      "model_n_params": 1669408894,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 0,
+      "n_gen": 40,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:07:48Z",
+      "avg_ns": 1004897676,
+      "stddev_ns": 8034013,
+      "avg_ts": 39.807074,
+      "stddev_ts": 0.316779,
+      "samples_ns": [
+        996862848,
+        1005037536,
+        1006264957,
+        1017392680,
+        998930359
+      ],
+      "samples_ts": [
+        40.1259,
+        39.7995,
+        39.751,
+        39.3162,
+        40.0428
+      ]
+    }
+  ],
+  "indexexec_source_commit": "b2e6dd5",
+  "runtime_source_commit": "7c4649f",
+  "bench_binary_sha256": "b95ded5621ea84a2590b86362b74cc26b93dd8287e988bb0b2e387e0b1939d05"
+}

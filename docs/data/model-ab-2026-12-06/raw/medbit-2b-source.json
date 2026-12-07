@@ -1,0 +1,315 @@
+{
+  "model": "Medbit 2B",
+  "variant": "source",
+  "threads": 4,
+  "repetitions": 5,
+  "workload": "embedding pp128",
+  "before": {
+    "pkg_temp_c": 80.0,
+    "cpu_freq_mhz": [
+      3255.219,
+      3260.732,
+      3141.262,
+      3258.349
+    ]
+  },
+  "telemetry_samples": [
+    {
+      "pkg_temp_c": 63.0,
+      "cpu_freq_mhz": [
+        3139.31,
+        3288.391,
+        3293.397,
+        3261.475
+      ]
+    },
+    {
+      "pkg_temp_c": 63.0,
+      "cpu_freq_mhz": [
+        3100.423,
+        3280.096,
+        1831.704,
+        3098.278
+      ]
+    },
+    {
+      "pkg_temp_c": 62.0,
+      "cpu_freq_mhz": [
+        3232.228,
+        3189.682,
+        3100.658,
+        3100.544
+      ]
+    },
+    {
+      "pkg_temp_c": 62.0,
+      "cpu_freq_mhz": [
+        3112.008,
+        3104.983,
+        3163.818,
+        3127.132
+      ]
+    },
+    {
+      "pkg_temp_c": 61.0,
+      "cpu_freq_mhz": [
+        1277.783,
+        2482.223,
+        2533.634,
+        1178.816
+      ]
+    },
+    {
+      "pkg_temp_c": 63.0,
+      "cpu_freq_mhz": [
+        3099.134,
+        3099.903,
+        3213.209,
+        3125.369
+      ]
+    },
+    {
+      "pkg_temp_c": 59.0,
+      "cpu_freq_mhz": [
+        3171.586,
+        3176.853,
+        3100.611,
+        3153.889
+      ]
+    },
+    {
+      "pkg_temp_c": 60.0,
+      "cpu_freq_mhz": [
+        3196.96,
+        3184.945,
+        3187.202,
+        3208.166
+      ]
+    },
+    {
+      "pkg_temp_c": 64.0,
+      "cpu_freq_mhz": [
+        3171.649,
+        3162.806,
+        3146.224,
+        3219.146
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2800.01,
+        2800.03,
+        2799.975,
+        2799.998
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2900.006,
+        2900.017,
+        2900.0,
+        2900.014
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2723.001,
+        2722.993,
+        2722.976,
+        2723.118
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2799.992,
+        2800.001,
+        2799.984,
+        2800.001
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2800.0,
+        2800.001,
+        2799.964,
+        2799.994
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2829.282,
+        2829.254,
+        2829.308,
+        2829.437
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2799.994,
+        2800.001,
+        2800.001,
+        2800.037
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2608.334,
+        2608.537,
+        2608.375,
+        2608.25
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2699.201,
+        2699.375,
+        2599.994,
+        2600.025
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2699.992,
+        2699.991,
+        2700.002,
+        2700.003
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2762.691,
+        2762.687,
+        2762.75,
+        2762.833
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2800.002,
+        2799.998,
+        2861.901,
+        2861.989
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2800.0,
+        2799.999,
+        2799.979,
+        2799.989
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2846.014,
+        2845.915,
+        2846.003,
+        2846.254
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2624.826,
+        2683.643,
+        2683.671,
+        2683.777
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2600.0,
+        2600.002,
+        2599.992,
+        2599.974
+      ]
+    }
+  ],
+  "after": {
+    "pkg_temp_c": 80.0,
+    "cpu_freq_mhz": [
+      3271.584,
+      3274.838,
+      3226.482,
+      3261.248
+    ]
+  },
+  "elapsed_s": 50.772,
+  "returncode": 0,
+  "rows": [
+    {
+      "build_commit": "7c4649f",
+      "build_number": 2,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "Medbit 2B / source",
+      "model_type": "bitnet ?B TQ1_0 - 1.69 bpw ternary",
+      "model_size": 1098040320,
+      "model_n_params": 2412823040,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": true,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:04:27Z",
+      "avg_ns": 5295575643,
+      "stddev_ns": 54265474,
+      "avg_ts": 24.173167,
+      "stddev_ts": 0.249602,
+      "samples_ns": [
+        5271526714,
+        5210877380,
+        5334017328,
+        5336956656,
+        5324500141
+      ],
+      "samples_ts": [
+        24.2814,
+        24.564,
+        23.9969,
+        23.9837,
+        24.0398
+      ]
+    }
+  ],
+  "indexexec_source_commit": "b2e6dd5",
+  "runtime_source_commit": "7c4649f",
+  "bench_binary_sha256": "b95ded5621ea84a2590b86362b74cc26b93dd8287e988bb0b2e387e0b1939d05"
+}

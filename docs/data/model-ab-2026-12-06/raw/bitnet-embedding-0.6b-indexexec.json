@@ -1,0 +1,162 @@
+{
+  "model": "BitNet Embedding 0.6B",
+  "variant": "native",
+  "threads": 4,
+  "repetitions": 5,
+  "workload": "embedding pp128",
+  "before": {
+    "pkg_temp_c": 73.0,
+    "cpu_freq_mhz": [
+      3291.971,
+      3230.34,
+      3109.274,
+      3276.259
+    ]
+  },
+  "telemetry_samples": [
+    {
+      "pkg_temp_c": 63.0,
+      "cpu_freq_mhz": [
+        3231.651,
+        3192.019,
+        3298.705,
+        3274.705
+      ]
+    },
+    {
+      "pkg_temp_c": 93.0,
+      "cpu_freq_mhz": [
+        3190.0,
+        3189.979,
+        3199.208,
+        3100.134
+      ]
+    },
+    {
+      "pkg_temp_c": 67.0,
+      "cpu_freq_mhz": [
+        3135.587,
+        3100.161,
+        3295.947,
+        3174.022
+      ]
+    },
+    {
+      "pkg_temp_c": 61.0,
+      "cpu_freq_mhz": [
+        3156.023,
+        3246.904,
+        3296.002,
+        3231.577
+      ]
+    },
+    {
+      "pkg_temp_c": 61.0,
+      "cpu_freq_mhz": [
+        3187.018,
+        3174.645,
+        3128.661,
+        3207.398
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2754.203,
+        2754.145,
+        2754.171,
+        2754.166
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2800.006,
+        2799.968,
+        2800.003,
+        2800.008
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2799.989,
+        2800.021,
+        2800.004,
+        2800.028
+      ]
+    }
+  ],
+  "after": {
+    "pkg_temp_c": 81.0,
+    "cpu_freq_mhz": [
+      3099.968,
+      3099.933,
+      3100.128,
+      3271.495
+    ]
+  },
+  "elapsed_s": 17.94,
+  "returncode": 0,
+  "rows": [
+    {
+      "build_commit": "7c4649f",
+      "build_number": 2,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "BitNet Embedding 0.6B / native",
+      "model_type": "qwen3 0.6B Q1_0",
+      "model_size": 421970704,
+      "model_n_params": 596336640,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": true,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:21:57Z",
+      "avg_ns": 1200074750,
+      "stddev_ns": 90541869,
+      "avg_ts": 107.13179,
+      "stddev_ts": 7.825689,
+      "samples_ns": [
+        1123066056,
+        1245627123,
+        1333139843,
+        1180233831,
+        1118306897
+      ],
+      "samples_ts": [
+        113.974,
+        102.759,
+        96.0139,
+        108.453,
+        114.459
+      ]
+    }
+  ],
+  "indexexec_source_commit": "b2e6dd5",
+  "runtime_source_commit": "7c4649f",
+  "bench_binary_sha256": "b95ded5621ea84a2590b86362b74cc26b93dd8287e988bb0b2e387e0b1939d05"
+}
