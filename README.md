@@ -52,26 +52,32 @@ Accepted values: `q8`, `l1q8`, `q7`, `q6`, `q5`, `q4`. Lower precision and L1-co
 
 One CPU-only Maple Mask32 experiment, 100-token prefill, four threads and F16 KV, found 146.6 tokens/s with the original IndexExec Mask32 path and 154.1 tokens/s with optional AVX2 Q8 preparation (+5.2% across 20 paired runs). A separate 40-token decode A/B found 36.1 tokens/s baseline and 35.4 tokens/s with that optimization enabled globally; the paired interval crossed zero. The release path therefore enables this optional optimization only for prefill. These are within-IndexExec results, not a comparison against stock llama.cpp, and do not imply a cross-platform gain. See [benchmarks](docs/BENCHMARKS.md), including raw per-run CSVs.
 
-### Historical model throughput (not validated as same-output speedups)
+### Model throughput rerun (2026-12-08)
 
-The measurements below are historical end-to-end throughput on one i7-6700HQ system (four threads, CPU-only, F16 KV, batch/ubatch 128). They are raw rates, not validated same-output speedups. See the [numerical audit](docs/MODEL_VALIDATION.md) before interpreting them.
+Five alternating source/converted process pairs per measurement on the Intel Core i7-6700HQ, CPUs 4–7, four threads, CPU-only, F16 K/V, batch/ubatch 128. Prefill and 40-token decode are separate. Embedding rows use `-embd 1`; they are not generation throughput. These are measured execution-path rates, not a correctness sign-off. The current Release builds are IndexExec `4fe7273` and Runtime `96ee6a1`.
 
-| Model | Weight conversion | Prefill, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Output/comparison status |
+| Model | Conversion | Prefill / embedding, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Comparison |
 |---|---|---:|---:|---|
-| Medbit 2B embeddings | TQ1_0 → Mask32 | 24.04 → 40.66 | — | Same build; recorded embedding GET_ROWS outputs differ. |
-| Hy-MT2 1.8B | STQ1_0 → Struct32 | 68.96 → 112.98 | 5.17 → 27.83 | Different builds; output parity not checked. |
-| Falcon3 1B | I2_V_4 → Mask32 | 93.19 → 152.90 | 8.27 → 39.80 | Different builds; output parity not checked. |
-| Maple Preview | TQ2_0 n0p0 → Mask32 | — | — | Historical source pair was invalid; discard its throughput and logit comparison. |
-| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 7.88 → 15.17 | 5.64 → 8.55 | Full outputs differ; separate Qcur test has exact integer sums and a small FP32 post-reduction difference. |
-| BitNet Embedding 0.6B | I2_S → Mask32_F32T | 141.55 → 108.45 | — | Different builds and kernel/activation contracts; not a matched comparison. |
+| Medbit 2B embeddings | TQ1_0 → Mask32 | 25.67 → 51.59 | — | Same Release binary; embedding-vector parity remains unverified. |
+| Ternary-Bonsai-8B | PQ2_0 → Mask32_S128 | 8.63 → 18.32 | 6.50 → 10.60 | Same Release binary; fixed ternary model contract; 8-token greedy output matched, full-logit parity not established. |
+| Hy-MT2 1.8B | STQ1_0 → Struct32 | 79.23 → 119.62 | 6.85 → 34.25 | Cross-build source baseline; not a kernel-only ratio. |
+| Falcon3 1B | I2_V_4 → Mask32 | 109.82 → 168.65 | 14.68 → 41.84 | Cross-build source baseline; not a kernel-only ratio. |
+| BitNet Embedding 0.6B | I2_S → Mask32_F32T | 182.68 → 131.68 | — | Cross-build author I2_S baseline; IndexExec is 28% slower in this embedding test. |
+| Maple Preview | TQ2_0 n0p0 → Mask32 | — → 128.47* | — → 36.31* | Converted target only; no valid source-speed comparison. |
 
-The prior Maple source-to-target benchmark used a temporary source copy that did not match the actual source: on the audited Qcur matrix, 2,694,852 of 4,194,304 decoded symbols and 31,402 scale-payload bytes differed. Discard its full-logit and throughput results. The actual source-to-Mask32 Qcur weight audit passed; a separate synthetic-Q8 matrix test matched all 256 integer groups and tested FP32 outputs bitwise. See the numerical audit for scope and limits.
+Hy-MT2 and Falcon3 source numbers use the earlier source-format runner; BitNet uses the author's I2_S runner. Their converted targets use the current Release build, so the cross-build numbers describe those complete paths and do not isolate the matrix kernel. Maple's earlier source comparison used a different source file and is discarded. `*` Maple target-only run used a 100-token prefill; prefill ranged 72.39–147.27 tok/s, and 40-token decode ranged 33.56–37.71 tok/s.
 
-The old BitNet path used a specialized I2_S assembly kernel and token-wide symmetric Q8; the current Mask32_F32T path uses Q8_K blocks and the native scale-aware executor. This may explain the observed throughput difference, but the available cross-build measurements do not prove the cause.
+The converter's deterministic `--verify --strict-native` pass regenerated and byte-compared Medbit (210 converted tensors), Hy-MT2 (224), Falcon3 (126), and BitNet (196). An independent tile-by-tile audit of Maple passed for 291 tensors, including 19,579,011,072 converted parameters under its declared `n0p0` map. Bonsai follows the fixed user-provided ternary contract and is not reclassified by a generic packed-code histogram. Synthetic converter tests cover nine source encodings, tails, scale bits, and corruption rejection.
 
-VoxCPM2's custom TTF test produced byte-identical WAV output for one fixed prompt and showed no stable speed gain. Parakeet Redux produced matching transcripts in five tests but was slower and required temporary graph changes. Details and limitations are in [the benchmark record](docs/BENCHMARKS.md).
+Model-output acceptance is still open. The current Medbit embedding extraction test aborted in the harness before returning vectors; an earlier full-model run recorded a real GET_ROWS output mismatch, so Medbit is not considered parity-passed. Bonsai's short greedy sample matched, but a separate Qcur trace recorded exact integer sums followed by differing FP32 outputs after scale/reduction; that mismatch is not accepted as harmless. Hy-MT2, Falcon3 and BitNet full output parity was not checked. See the [numerical audit](docs/MODEL_VALIDATION.md); throughput alone does not establish mathematical parity.
 
-Parakeet Redux was also recoded exactly to `Mask32_S128`. Five audio source/native pairs produced matching transcripts, but the native path was slower in this test (887 ms versus 703 ms median processing time). The test used temporary reshape support not yet present in the release Runtime, so this is not an out-of-box compatibility claim. See [the benchmark record](docs/BENCHMARKS.md).
+The complete 80-sample table is [available as CSV](docs/data/model-ab-2026-12-08/samples.csv). File hashes for the six GGUF pairs are recorded in the [model-file inventory](docs/data/model-ab-2026-12-06/model-files.csv). Previous model-rate tables below are historical and superseded where they overlap with this rerun.
+
+VoxCPM2 and Parakeet Redux were tested in their separate audio integrations, not this Release build. The prior VoxCPM2 fixed-seed WAV matched byte-for-byte, with no stable speed gain. Parakeet transcripts matched in five pairs, but its temporary native path was slower and needed graph changes not included in this Release Runtime. Details and limits are in the [benchmark record](docs/BENCHMARKS.md).
+
+### Historical model throughput (superseded where rerun above)
+
+The older measurements below are retained as history only; use the 2026-12-08 table above for current rates. They are raw rates, not validated same-output speedups. See the [numerical audit](docs/MODEL_VALIDATION.md) before interpreting them.
 ## Attribution and license
 
 Derived from [GGML](https://github.com/ggml-org/ggml) and code from the [llama.cpp](https://github.com/ggml-org/llama.cpp) family, including [PrismML's fork](https://github.com/PrismML-Eng/llama.cpp). Upstream copyright and license notices are retained. The project is distributed under the MIT license for MIT-licensed components; other third-party components retain their applicable licenses. See [LICENSE](LICENSE) and [upstream provenance](docs/UPSTREAM.md).

@@ -1,6 +1,12 @@
 # Numerical validation status
 
-Updated 2026-12-07. This report separates three checks: exact weight storage, matrix arithmetic, and full-model outputs.
+Updated 2026-12-08. This report separates three checks: exact weight storage, matrix arithmetic, and full-model outputs.
+
+## Current Release retest (2026-12-08)
+
+The current Release pair (IndexExec `4fe7273`, Runtime `96ee6a1`) passed deterministic converter regeneration for Medbit, Hy-MT2, Falcon3 and BitNet. An independent tile-by-tile audit of Maple passed with its declared `n0p0` map. The model-throughput measurements and build distinctions are recorded in [BENCHMARKS.md](BENCHMARKS.md).
+
+No new full-logit comparison was completed. A current Medbit embedding extraction attempt hit a test-harness assertion on both source and converted files and returned no vectors. The earlier full-model diagnostic below did record 2,560/2,560 differing GET_ROWS outputs; that result remains a real mismatch from that earlier build, while the current build has no vector result. For Bonsai, an eight-token greedy completion was byte-identical in the current Release build, but this is not full-logit parity and does not erase the FP32 matrix mismatch below. Hy-MT2, Falcon3, BitNet and Maple full-output parity remains untested.
 
 ## 1. Weight storage
 

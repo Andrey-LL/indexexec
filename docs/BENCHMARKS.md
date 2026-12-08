@@ -1,6 +1,33 @@
 # Benchmarks — preliminary CPU evidence
 
-> **Model-level throughput is not a same-output speedup claim.** See [the numerical audit](MODEL_VALIDATION.md). The historical Maple source/target pair was invalid and its rates must be discarded. Bonsai and Medbit have real full-output differences. Separate Qcur matrix probes show exact integer sums followed by a floating scale/reduction difference; the Medbit embedding mismatch is a separate GET_ROWS result. Hy-MT2, Falcon3, and BitNet were measured across different builds.
+> **Model throughput is not correctness acceptance.** The current rerun records observed rates and explicitly marks same-build and cross-build pairs. A short Bonsai greedy sample matched, but full-logit parity is open. The Medbit embedding-vector test aborted in the harness. A prior Qcur matrix trace found equal integer sums but differing FP32 outputs after scale/reduction; that is an unresolved mismatch, not accepted rounding. The earlier Maple source-rate comparison used the wrong source file and is discarded. See [the numerical audit](MODEL_VALIDATION.md).
+
+## Current release model A/B (2026-12-08)
+
+Five alternating source/converted process pairs per metric, run on the Intel Core i7-6700HQ (AVX2), pinned to CPUs 4–7, four threads, CPU-only, F16 K/V, batch/ubatch 128, Flash Attention off, mmap. Each process used one `llama-bench` repetition; sides alternated AB/BA. Prefill uses `-p 128 -n 0`, decode uses `-p 0 -n 40`, and embedding uses `-embd 1 -p 128 -n 0`. The host governor was `powersave`; the sampled frequency before this series was 3.1 GHz. No calibrated temperature telemetry was available. Treat these as short local rates, not portable performance claims or confidence intervals.
+
+Current IndexExec and Runtime source revisions are `4fe72739747cd2d8d502d710cb234c5cd44446b5` and `96ee6a1c4ab78da6f902ae7cc9af6d573c1b1e1f`. The current `llama-bench` binary SHA-256 is `4c638816611d053eadd7bd1f7cc35675844693b09735ffb786649321511d0188`.
+
+| Model | Source → converted | Prefill/embedding source → IndexExec (tok/s) | Decode source → IndexExec (tok/s) | Build relation |
+|---|---|---:|---:|---|
+| Medbit 2B embeddings | TQ1_0 → Mask32 | 25.67 → 51.59 | n/a | Same Release binary |
+| Ternary-Bonsai-8B | PQ2_0 group 128 → Mask32_S128 | 8.63 → 18.32 | 6.50 → 10.60 | Same Release binary |
+| Hy-MT2 1.8B | STQ1_0 → Struct32 | 79.23 → 119.62 | 6.85 → 34.25 | Legacy source runner vs current Release |
+| Falcon3 1B | I2_V_4 → Mask32 | 109.82 → 168.65 | 14.68 → 41.84 | Legacy source runner vs current Release |
+| BitNet Embedding 0.6B | I2_S → Mask32_F32T | 182.68 → 131.68 | n/a | Author I2_S build vs current Release |
+| Maple Preview | TQ2_0 n0p0 → Mask32 | — → 128.47* | — → 36.31* | Converted target only |
+
+The Medbit and Bonsai paths used the same current Release binary, but their rates alone do not prove equal outputs. Bonsai's model contract is ternary as specified by the model owner; no packed-code histogram was used to reclassify it. Its 8-token greedy output matched byte-for-byte; full logits were not compared. The Medbit vector extraction test hit `GGML_ASSERT(n_outputs_max <= cparams.n_outputs_max)` on both files, so it produced no parity result.
+
+Hy-MT2 and Falcon3 source-side numbers came from Runtime commit `12a94370b` and its legacy IndexedExec shared library (SHA-256 `661f6d8fe765e90b657e301e0ee06ac8adf31dcac440f7cf8ee60a9cf8536edd`); their targets use the current Release. BitNet source-side numbers came from the author's I2_S build at `390c30775`; its source benchmark binary SHA-256 is `b2ff32cceeb2fa7e4dca5551c956f6e9b0d340ac358914ac262324c5c795901f`. These are comparisons of complete execution paths across builds, not format-only kernel speedups. BitNet's current Mask32_F32T path is 28% slower than the author I2_S path in this embedding test; the cause has not been isolated.
+
+`*` Maple target-only values used a 100-token prefill. The five prefill samples were 72.39, 139.95, 128.47, 89.45 and 147.27 tok/s; the 40-token decode samples were 36.76, 37.71, 33.56, 35.21 and 36.31 tok/s. The previous Maple source sample was a different file and is invalid. The current source runner did not provide a supported optimized leaf for the author `n0p0` map, so no source-rate row is reported. An independent tile-by-tile source/target audit passed for 291 tensors and 19,579,011,072 converted parameters. A second full converter regeneration was stopped after the temporary 5.9-GB output made no progress for over eleven minutes; its partial temporary output was removed, and the source and converted model files were not changed.
+
+Deterministic converter `--verify --strict-native` regenerated and byte-compared Medbit (210 converted tensors), Hy-MT2 (224), Falcon3 (126), and BitNet (196). Converter CTest fixtures passed for nine source encodings, multi-expert tails, scale bits, Struct32 states, and corrupted-input rejection. IndexExec CTest passed 4/4; Runtime's targeted graph and converter tests passed 2/2 with the installed-library search path set. A general GGUF Python reader could not reshape the custom STQ1_0 and I2_V_4 source tensors, so those two real-file checks used the Runtime converter's deterministic regeneration path instead.
+
+No full-logit parity has been recorded for Hy-MT2, Falcon3, BitNet, or Maple. The numerical audit reports exact integer sums and differences after FP32 scale/reduction for the tested Bonsai and Medbit Qcur calls. These mismatches remain unresolved. The current model speeds must not be presented as a verified same-output speedup.
+
+The full sanitized per-process data is [`model-ab-2026-12-08/samples.csv`](data/model-ab-2026-12-08/samples.csv). It contains no local model paths, prompts, output tokens or model payloads. GGUF pair hashes are listed in the [model-file inventory](data/model-ab-2026-12-06/model-files.csv).
 
 ## Maple: AVX2 Q8 activation preparation
 
