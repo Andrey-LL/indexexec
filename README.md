@@ -54,7 +54,7 @@ One CPU-only Maple Mask32 experiment, 100-token prefill, four threads and F16 KV
 
 ### Model throughput rerun (2026-12-08)
 
-Five alternating source/converted process pairs per measurement on the Intel Core i7-6700HQ, CPUs 4–7, four threads, CPU-only, F16 K/V, batch/ubatch 128. Prefill and 40-token decode are separate. Embedding rows use `-embd 1`; they are not generation throughput. These are measured execution-path rates, not a correctness sign-off. The current Release builds are IndexExec `4fe7273` and Runtime `96ee6a1`.
+Five alternating source/converted process pairs per measurement for Medbit, Bonsai, Hy-MT2, Falcon3 and BitNet; Maple has ten pairs across two series (see below). Runs used the Intel Core i7-6700HQ, CPUs 4–7, four threads, CPU-only, F16 K/V, batch/ubatch 128. Prefill and 40-token decode are separate. Embedding rows use `-embd 1`; they are not generation throughput. These are measured execution-path rates, not a correctness sign-off. The current Release builds are IndexExec `4fe7273` and Runtime `96ee6a1`.
 
 | Model | Conversion | Prefill / embedding, source → IndexExec (tok/s) | Decode, source → IndexExec (tok/s) | Comparison |
 |---|---|---:|---:|---|
@@ -63,15 +63,15 @@ Five alternating source/converted process pairs per measurement on the Intel Cor
 | Hy-MT2 1.8B | STQ1_0 → Struct32 | 79.23 → 119.62 | 6.85 → 34.25 | Cross-build source baseline; not a kernel-only ratio. |
 | Falcon3 1B | I2_V_4 → Mask32 | 109.82 → 168.65 | 14.68 → 41.84 | Cross-build source baseline; not a kernel-only ratio. |
 | BitNet Embedding 0.6B | I2_S → Mask32_F32T | 182.68 → 131.68 | — | Cross-build author I2_S baseline; IndexExec is 28% slower in this embedding test. |
-| Maple Preview | TQ2_0 n0p0 → Mask32 | — → 128.47* | — → 36.31* | Converted target only; no valid source-speed comparison. |
+| Maple Preview | TQ2_0 n0p0 → Mask32 | 104.80 → 152.24 (1.46× paired median) | 37.22 → 39.90 (1.09× paired median) | Same Release binary; 10 paired runs; output parity not checked. |
 
-Hy-MT2 and Falcon3 source numbers use the earlier source-format runner; BitNet uses the author's I2_S runner. Their converted targets use the current Release build, so the cross-build numbers describe those complete paths and do not isolate the matrix kernel. Maple's earlier source comparison used a different source file and is discarded. `*` Maple target-only run used a 100-token prefill; prefill ranged 72.39–147.27 tok/s, and 40-token decode ranged 33.56–37.71 tok/s.
+Hy-MT2 and Falcon3 source numbers use the earlier source-format runner; BitNet uses the author's I2_S runner. Their converted targets use the current Release build, so the cross-build numbers describe those complete paths and do not isolate the matrix kernel. The earlier Maple source comparison used a different file and is discarded; the current Maple row is a new same-binary comparison on ten alternating pairs. Its prefill favored Mask32 in every pair, while decode was variable. See the [Maple run record](docs/data/model-ab-2026-12-08/maple-report.md).
 
 The converter's deterministic `--verify --strict-native` pass regenerated and byte-compared Medbit (210 converted tensors), Hy-MT2 (224), Falcon3 (126), and BitNet (196). An independent tile-by-tile audit of Maple passed for 291 tensors, including 19,579,011,072 converted parameters under its declared `n0p0` map. Bonsai follows the fixed user-provided ternary contract and is not reclassified by a generic packed-code histogram. Synthetic converter tests cover nine source encodings, tails, scale bits, and corruption rejection.
 
 Model-output acceptance is still open. The current Medbit embedding extraction test aborted in the harness before returning vectors; an earlier full-model run recorded a real GET_ROWS output mismatch, so Medbit is not considered parity-passed. Bonsai's short greedy sample matched, but a separate Qcur trace recorded exact integer sums followed by differing FP32 outputs after scale/reduction; that mismatch is not accepted as harmless. Hy-MT2, Falcon3 and BitNet full output parity was not checked. See the [numerical audit](docs/MODEL_VALIDATION.md); throughput alone does not establish mathematical parity.
 
-The complete 80-sample table is [available as CSV](docs/data/model-ab-2026-12-08/samples.csv). File hashes for the six GGUF pairs are recorded in the [model-file inventory](docs/data/model-ab-2026-12-06/model-files.csv). Previous model-rate tables below are historical and superseded where they overlap with this rerun.
+The 80 per-process samples for Medbit, Bonsai, Hy-MT2, Falcon3 and BitNet are in [CSV](docs/data/model-ab-2026-12-08/samples.csv); Maple's 40 additional samples are in [a separate CSV](docs/data/model-ab-2026-12-08/maple-samples.csv). File hashes for the GGUF pairs are recorded in the [model-file inventory](docs/data/model-ab-2026-12-06/model-files.csv). Previous model-rate tables below are historical and superseded where they overlap with this rerun.
 
 VoxCPM2 and Parakeet Redux were tested in their separate audio integrations, not this Release build. The prior VoxCPM2 fixed-seed WAV matched byte-for-byte, with no stable speed gain. Parakeet transcripts matched in five pairs, but its temporary native path was slower and needed graph changes not included in this Release Runtime. Details and limits are in the [benchmark record](docs/BENCHMARKS.md).
 
