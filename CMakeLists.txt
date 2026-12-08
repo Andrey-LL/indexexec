@@ -354,6 +354,11 @@ set_target_properties(ggml PROPERTIES PUBLIC_HEADER "${GGML_PUBLIC_HEADERS}")
 install(TARGETS ggml LIBRARY PUBLIC_HEADER)
 install(TARGETS ggml-base LIBRARY)
 
+install(FILES LICENSE NOTICE THIRD_PARTY_NOTICES.md
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/indexexec)
+install(FILES licenses/LICENSE-GGML-MIT.txt
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/indexexec)
+
 if (GGML_STANDALONE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ggml.pc.in")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/ggml.pc.in
         ${CMAKE_CURRENT_BINARY_DIR}/ggml.pc
