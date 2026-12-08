@@ -286,7 +286,6 @@ option(ZENDNN_ROOT                          "ggml: path to ZenDNN installation" 
 
 # extra artifacts
 option(GGML_BUILD_TESTS    "ggml: build tests"    OFF)
-option(GGML_BUILD_EXAMPLES "ggml: build examples" OFF)
 
 #
 # dependencies
@@ -317,10 +316,6 @@ add_subdirectory(src)
 if (GGML_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
-endif ()
-
-if (GGML_BUILD_EXAMPLES)
-    add_subdirectory(examples)
 endif ()
 
 #
@@ -473,32 +468,6 @@ if (MSVC)
     configure_msvc_target(ggml-cpu-alderlake)
     # MSVC doesn't support AMX
     # skipping            ggml-cpu-sapphirerapids
-
-    if (GGML_BUILD_EXAMPLES)
-        configure_msvc_target(common-ggml)
-        configure_msvc_target(common)
-
-        configure_msvc_target(mnist-common)
-        configure_msvc_target(mnist-eval)
-        configure_msvc_target(mnist-train)
-
-        configure_msvc_target(gpt-2-ctx)
-        configure_msvc_target(gpt-2-alloc)
-        configure_msvc_target(gpt-2-backend)
-        configure_msvc_target(gpt-2-sched)
-        configure_msvc_target(gpt-2-quantize)
-        configure_msvc_target(gpt-2-batched)
-
-        configure_msvc_target(gpt-j)
-        configure_msvc_target(gpt-j-quantize)
-
-        configure_msvc_target(magika)
-        configure_msvc_target(yolov3-tiny)
-        configure_msvc_target(sam)
-
-        configure_msvc_target(simple-ctx)
-        configure_msvc_target(simple-backend)
-    endif()
 
     if (GGML_BUILD_TESTS)
         configure_msvc_target(test-mul-mat)

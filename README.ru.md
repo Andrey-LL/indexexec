@@ -28,7 +28,7 @@ Linux, GCC или Clang, CMake, C++17. Сборка под целевой про
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DGGML_INDEXEXEC_NATIVE=ON -DGGML_BUILD_TESTS=ON \
-  -DGGML_BUILD_EXAMPLES=OFF -DGGML_CUDA=OFF \
+  -DGGML_CUDA=OFF \
   -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_PREFIX="$PWD/install"
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
@@ -75,9 +75,6 @@ export GGML_CPU_INDEXEXEC_ACT_DECODE=q8
 
 VoxCPM2 и Parakeet Redux проверялись в отдельных аудио-интеграциях, не в этой Release-сборке. Предыдущий тест VoxCPM2 дал побайтно одинаковый WAV для фиксированного seed, но устойчивого выигрыша скорости не показал. В пяти парах Parakeet транскрипты совпали, однако временный native-тракт работал медленнее и требовал изменений графа, которых нет в Release Runtime. Условия и ограничения — в [документе измерений](docs/BENCHMARKS.md).
 
-### Исторические скорости моделей (заменены новыми там, где есть повторный замер)
-
-Старые замеры ниже сохранены для истории; текущие цифры для совпадающих моделей и режимов находятся выше. Перед интерпретацией смотрите [аудит численной эквивалентности](docs/MODEL_VALIDATION.ru.md).
 ## Происхождение и лицензия
 
 Оригинальные изменения IndexExec и документация проекта распространяются по Apache-2.0. В дереве также есть унаследованный код GGML и семейства llama.cpp, включая форк PrismML; его авторские уведомления и исходные лицензии сохранены. Исходный корневой текст лицензии GGML MIT находится в [`licenses/LICENSE-GGML-MIT.txt`](licenses/LICENSE-GGML-MIT.txt). Точная исходная ревизия не установлена; см. [происхождение исходников](docs/UPSTREAM.md), [`NOTICE`](NOTICE) и [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

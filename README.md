@@ -28,7 +28,7 @@ Linux, GCC or Clang, CMake and a C++17-capable toolchain. Build for the target m
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DGGML_INDEXEXEC_NATIVE=ON -DGGML_BUILD_TESTS=ON \
-  -DGGML_BUILD_EXAMPLES=OFF -DGGML_CUDA=OFF \
+  -DGGML_CUDA=OFF \
   -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_PREFIX="$PWD/install"
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
@@ -75,9 +75,6 @@ The 80 per-process samples for Medbit, Bonsai, Hy-MT2, Falcon3 and BitNet are in
 
 VoxCPM2 and Parakeet Redux were tested in their separate audio integrations, not this Release build. The prior VoxCPM2 fixed-seed WAV matched byte-for-byte, with no stable speed gain. Parakeet transcripts matched in five pairs, but its temporary native path was slower and needed graph changes not included in this Release Runtime. Details and limits are in the [benchmark record](docs/BENCHMARKS.md).
 
-### Historical model throughput (superseded where rerun above)
-
-The older measurements below are retained as history only; use the 2026-12-08 table above for current rates. They are raw rates, not validated same-output speedups. See the [numerical audit](docs/MODEL_VALIDATION.md) before interpreting them.
 ## Attribution and license
 
 Derived from [GGML](https://github.com/ggml-org/ggml) and code from the [llama.cpp](https://github.com/ggml-org/llama.cpp) family, including [PrismML's fork](https://github.com/PrismML-Eng/llama.cpp). Upstream copyright and license notices are retained. The original IndexExec-specific contributions and project documentation are licensed under Apache-2.0; inherited and third-party code remains under its respective original license. The audited GGML MIT license is preserved at [`licenses/LICENSE-GGML-MIT.txt`](licenses/LICENSE-GGML-MIT.txt). See [`NOTICE`](NOTICE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), and [upstream provenance](docs/UPSTREAM.md).
