@@ -8,10 +8,10 @@ The imported source history does not identify a verified upstream base commit. T
 
 ## Paired release source
 
-The paired release source snapshot is IndexExec `9e2c3ec109fc388be758bfda2e6ecb89588fb4d0` with Runtime `6ffc12e9ab340bd2f911d509d11eb5dc1f8b92b7`, on the `private-seed/1.0` branch in each repository. Use these revisions together. Their GGML trees contain the same IndexExec implementation; three files differ only in comments or build declarations. This records the source pair, not a claim that arbitrary library and Runtime revisions are compatible.
+The v0.1.2 release source pair is IndexExec `2e55997534a6c53794b360190de89ea4bf52f50a` and Runtime `fbb7ca128795f0534d040675ce9c8b1ec2af0b96`, tagged `v0.1.2` on the `main` branch in each repository. Use these revisions together. Their GGML trees contain the same IndexExec implementation; the small remaining file differences are documented release integration changes. This records the tested release pair, not a claim that arbitrary library and Runtime revisions are compatible.
 
 The Runtime contains the matching embedded GGML source. These hashes do not imply compatibility with arbitrary GGML or llama.cpp revisions.
 
 ## Measurements
 
-The model throughput table was produced with IndexExec `4fe72739747cd2d8d502d710cb234c5cd44446b5` and Runtime `96ee6a1c4ab78da6f902ae7cc9af6d573c1b1e1f`. Subsequent changes to the paired release snapshot are limited to documentation, licensing, installation metadata, and source-tree cleanup; the measurements are not a fresh build of the current commits. See `docs/BENCHMARKS.md` and the per-run records.
+The published model throughput measurements were produced with IndexExec `4fe72739747cd2d8d502d710cb234c5cd44446b5` and Runtime `96ee6a1c4ab78da6f902ae7cc9af6d573c1b1e1f`. These are the original measurement revisions, not the v0.1.2 release pair, and they were not rerun for v0.1.2. Do not attribute them to a fresh build of the release pair. See `docs/BENCHMARKS.md` and the per-run records.
