@@ -1,0 +1,573 @@
+{
+  "model": "Hy-MT2 1.8B",
+  "variant": "source-old-runtime",
+  "binary_mtime": "2026-11-26",
+  "threads": 4,
+  "repetitions": 5,
+  "workload": "separate pp128 and tg40",
+  "before": {
+    "pkg_temp_c": 79.0,
+    "cpu_freq_mhz": [
+      3131.672,
+      3234.321,
+      3249.237,
+      3204.971
+    ]
+  },
+  "telemetry_samples": [
+    {
+      "pkg_temp_c": 58.0,
+      "cpu_freq_mhz": [
+        3108.735,
+        3289.307,
+        3257.487,
+        3174.999
+      ]
+    },
+    {
+      "pkg_temp_c": 80.0,
+      "cpu_freq_mhz": [
+        3193.097,
+        3277.138,
+        3267.706,
+        3184.408
+      ]
+    },
+    {
+      "pkg_temp_c": 57.0,
+      "cpu_freq_mhz": [
+        3153.337,
+        3198.364,
+        3169.561,
+        3283.481
+      ]
+    },
+    {
+      "pkg_temp_c": 59.0,
+      "cpu_freq_mhz": [
+        3165.47,
+        3213.985,
+        3212.64,
+        2182.259
+      ]
+    },
+    {
+      "pkg_temp_c": 83.0,
+      "cpu_freq_mhz": [
+        3201.724,
+        3128.617,
+        3224.075,
+        3208.636
+      ]
+    },
+    {
+      "pkg_temp_c": 82.0,
+      "cpu_freq_mhz": [
+        3290.788,
+        3100.001,
+        3099.776,
+        3200.034
+      ]
+    },
+    {
+      "pkg_temp_c": 83.0,
+      "cpu_freq_mhz": [
+        3151.193,
+        3238.37,
+        3230.045,
+        3288.934
+      ]
+    },
+    {
+      "pkg_temp_c": 90.0,
+      "cpu_freq_mhz": [
+        3216.605,
+        3290.811,
+        3288.841,
+        3167.536
+      ]
+    },
+    {
+      "pkg_temp_c": 90.0,
+      "cpu_freq_mhz": [
+        3234.161,
+        3277.809,
+        3101.39,
+        3100.447
+      ]
+    },
+    {
+      "pkg_temp_c": 81.0,
+      "cpu_freq_mhz": [
+        3144.68,
+        3171.526,
+        3280.829,
+        3185.342
+      ]
+    },
+    {
+      "pkg_temp_c": 76.0,
+      "cpu_freq_mhz": [
+        3082.452,
+        3206.919,
+        3295.317,
+        3289.117
+      ]
+    },
+    {
+      "pkg_temp_c": 83.0,
+      "cpu_freq_mhz": [
+        3257.461,
+        3206.411,
+        800.0,
+        3296.0
+      ]
+    },
+    {
+      "pkg_temp_c": 83.0,
+      "cpu_freq_mhz": [
+        3176.239,
+        3173.491,
+        3203.034,
+        3184.914
+      ]
+    },
+    {
+      "pkg_temp_c": 91.0,
+      "cpu_freq_mhz": [
+        3133.863,
+        3166.895,
+        3187.468,
+        3118.001
+      ]
+    },
+    {
+      "pkg_temp_c": 74.0,
+      "cpu_freq_mhz": [
+        3130.757,
+        3102.802,
+        3264.063,
+        3239.097
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        3100.039,
+        3099.981,
+        3110.721,
+        3100.0
+      ]
+    },
+    {
+      "pkg_temp_c": 85.0,
+      "cpu_freq_mhz": [
+        3099.163,
+        3289.259,
+        3100.064,
+        3262.789
+      ]
+    },
+    {
+      "pkg_temp_c": 83.0,
+      "cpu_freq_mhz": [
+        3297.971,
+        3099.961,
+        3241.009,
+        3198.643
+      ]
+    },
+    {
+      "pkg_temp_c": 81.0,
+      "cpu_freq_mhz": [
+        3099.21,
+        3097.977,
+        3271.899,
+        3236.252
+      ]
+    },
+    {
+      "pkg_temp_c": 86.0,
+      "cpu_freq_mhz": [
+        3280.234,
+        3151.845,
+        3100.591,
+        3209.654
+      ]
+    },
+    {
+      "pkg_temp_c": 92.0,
+      "cpu_freq_mhz": [
+        3296.749,
+        3194.217,
+        3200.519,
+        3223.841
+      ]
+    },
+    {
+      "pkg_temp_c": 80.0,
+      "cpu_freq_mhz": [
+        3196.588,
+        3112.943,
+        3197.648,
+        3184.0
+      ]
+    },
+    {
+      "pkg_temp_c": 78.0,
+      "cpu_freq_mhz": [
+        3158.842,
+        3100.007,
+        3181.178,
+        3140.189
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3000.007,
+        3000.018,
+        2999.995,
+        3000.017
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2999.986,
+        2999.978,
+        2999.987,
+        2821.446
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3100.002,
+        3100.013,
+        3099.998,
+        3100.0
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2900.007,
+        2899.983,
+        2899.983,
+        2899.983
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2999.996,
+        2999.98,
+        2999.995,
+        2999.977
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3000.004,
+        3000.001,
+        2999.984,
+        3000.019
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3000.004,
+        3000.003,
+        2999.992,
+        3000.001
+      ]
+    },
+    {
+      "pkg_temp_c": 97.0,
+      "cpu_freq_mhz": [
+        2899.984,
+        2899.989,
+        2899.994,
+        2899.989
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2999.992,
+        2999.994,
+        3000.015,
+        3000.01
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2917.474,
+        2917.491,
+        2917.478,
+        2917.382
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3000.27,
+        3000.254,
+        3000.311,
+        3000.203
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3000.002,
+        2999.998,
+        2999.996,
+        3000.008
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2899.971,
+        2899.983,
+        2899.972,
+        2899.978
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2973.685,
+        2973.758,
+        2973.788,
+        2973.782
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3000.02,
+        3000.01,
+        3000.005,
+        2999.997
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2927.667,
+        3026.711,
+        3026.705,
+        3026.749
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        3100.04,
+        3100.018,
+        3100.034,
+        3099.997
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2867.579,
+        2867.569,
+        2867.679,
+        2867.696
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2899.998,
+        2900.002,
+        2900.007,
+        2899.996
+      ]
+    },
+    {
+      "pkg_temp_c": 96.0,
+      "cpu_freq_mhz": [
+        2999.996,
+        2999.982,
+        3000.0,
+        2999.998
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2900.005,
+        2899.969,
+        2900.04,
+        2899.967
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2899.967,
+        2900.013,
+        2900.012,
+        2899.994
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3042.227,
+        3042.222,
+        3042.193,
+        3042.117
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        3014.754,
+        3014.731,
+        3014.692,
+        3014.726
+      ]
+    }
+  ],
+  "after": {
+    "pkg_temp_c": 91.0,
+    "cpu_freq_mhz": [
+      3295.659,
+      3156.817,
+      3290.869,
+      3150.398
+    ]
+  },
+  "elapsed_s": 95.006,
+  "returncode": 0,
+  "rows": [
+    {
+      "build_commit": "ee717eeb5",
+      "build_number": 10844,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "Hy-MT2 1.8B / original",
+      "model_type": "hunyuan-dense 1.8B STQ1_0 - ternary structured 3:4",
+      "model_size": 456770592,
+      "model_n_params": 1791080448,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:28:17Z",
+      "avg_ns": 1848279497,
+      "stddev_ns": 75278579,
+      "avg_ts": 69.343869,
+      "stddev_ts": 2.771972,
+      "samples_ns": [
+        1775670198,
+        1862401140,
+        1962601013,
+        1856194098,
+        1784531039
+      ],
+      "samples_ts": [
+        72.0855,
+        68.7285,
+        65.2196,
+        68.9583,
+        71.7275
+      ]
+    },
+    {
+      "build_commit": "ee717eeb5",
+      "build_number": 10844,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "Hy-MT2 1.8B / original",
+      "model_type": "hunyuan-dense 1.8B STQ1_0 - ternary structured 3:4",
+      "model_size": 456770592,
+      "model_n_params": 1791080448,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 0,
+      "n_gen": 40,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:29:04Z",
+      "avg_ns": 7833960393,
+      "stddev_ns": 195157229,
+      "avg_ts": 5.108454,
+      "stddev_ts": 0.124444,
+      "samples_ns": [
+        7682970778,
+        7880033689,
+        8155890961,
+        7714548340,
+        7736358200
+      ],
+      "samples_ts": [
+        5.20632,
+        5.07612,
+        4.90443,
+        5.18501,
+        5.17039
+      ]
+    }
+  ],
+  "runtime_build_commit": "ee717eeb5",
+  "runtime_build_number": 10844,
+  "runtime_binary_sha256": "453a6f10c3b1921a501f122bfaa217f8ad297fa8a58b52b68ff24fbb49dddbf7",
+  "runtime_binary_mtime": "2026-11-26",
+  "legacy_indexed_exec_library_sha256": "f86c9c47567f6ee0b6d19336fa3e63b364e27a0c99d359212c79965292f728a7",
+  "runtime_binary_note": "Existing prebuilt binary; it does not match the currently dirty runtime worktree."
+}
