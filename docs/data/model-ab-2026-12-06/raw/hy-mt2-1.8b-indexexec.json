@@ -1,0 +1,281 @@
+{
+  "model": "Hy-MT2 1.8B",
+  "variant": "native",
+  "threads": 4,
+  "repetitions": 5,
+  "workload": "separate pp128 and tg40",
+  "before": {
+    "pkg_temp_c": 76.0,
+    "cpu_freq_mhz": [
+      3102.968,
+      3220.587,
+      3182.56,
+      3183.56
+    ]
+  },
+  "telemetry_samples": [
+    {
+      "pkg_temp_c": 67.0,
+      "cpu_freq_mhz": [
+        3134.436,
+        3101.354,
+        3182.656,
+        3195.084
+      ]
+    },
+    {
+      "pkg_temp_c": 79.0,
+      "cpu_freq_mhz": [
+        3253.867,
+        3200.381,
+        3233.089,
+        3163.019
+      ]
+    },
+    {
+      "pkg_temp_c": 55.0,
+      "cpu_freq_mhz": [
+        3224.533,
+        3207.711,
+        3271.106,
+        3209.835
+      ]
+    },
+    {
+      "pkg_temp_c": 57.0,
+      "cpu_freq_mhz": [
+        3279.062,
+        3227.48,
+        3293.12,
+        3239.593
+      ]
+    },
+    {
+      "pkg_temp_c": 66.0,
+      "cpu_freq_mhz": [
+        3154.112,
+        3099.326,
+        3124.135,
+        3162.786
+      ]
+    },
+    {
+      "pkg_temp_c": 55.0,
+      "cpu_freq_mhz": [
+        3162.411,
+        3149.238,
+        3231.831,
+        3261.186
+      ]
+    },
+    {
+      "pkg_temp_c": 56.0,
+      "cpu_freq_mhz": [
+        3226.592,
+        1293.79,
+        3299.978,
+        3257.153
+      ]
+    },
+    {
+      "pkg_temp_c": 72.0,
+      "cpu_freq_mhz": [
+        3106.973,
+        3097.819,
+        3281.797,
+        3299.833
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2851.576,
+        2899.969,
+        2900.003,
+        2900.0
+      ]
+    },
+    {
+      "pkg_temp_c": 95.0,
+      "cpu_freq_mhz": [
+        2900.026,
+        2899.999,
+        2899.96,
+        2900.012
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2907.718,
+        2907.71,
+        2907.84,
+        2907.665
+      ]
+    },
+    {
+      "pkg_temp_c": 94.0,
+      "cpu_freq_mhz": [
+        2899.999,
+        2899.971,
+        2899.993,
+        2900.013
+      ]
+    },
+    {
+      "pkg_temp_c": 92.0,
+      "cpu_freq_mhz": [
+        2999.983,
+        3000.012,
+        2999.97,
+        2999.981
+      ]
+    },
+    {
+      "pkg_temp_c": 93.0,
+      "cpu_freq_mhz": [
+        3009.023,
+        3009.009,
+        3009.003,
+        3008.997
+      ]
+    },
+    {
+      "pkg_temp_c": 92.0,
+      "cpu_freq_mhz": [
+        3010.221,
+        3010.221,
+        3010.233,
+        3010.215
+      ]
+    }
+  ],
+  "after": {
+    "pkg_temp_c": 87.0,
+    "cpu_freq_mhz": [
+      3104.318,
+      3185.798,
+      3145.989,
+      3194.248
+    ]
+  },
+  "elapsed_s": 31.284,
+  "returncode": 0,
+  "rows": [
+    {
+      "build_commit": "7c4649f",
+      "build_number": 2,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "Hy-MT2 1.8B / native",
+      "model_type": "hunyuan-dense 1.8B STQ1_0 - ternary structured 3:4",
+      "model_size": 601474080,
+      "model_n_params": 1791080448,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 128,
+      "n_gen": 0,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:06:51Z",
+      "avg_ns": 1155783115,
+      "stddev_ns": 62468045,
+      "avg_ts": 110.994275,
+      "stddev_ts": 5.712382,
+      "samples_ns": [
+        1103981036,
+        1132899572,
+        1260274492,
+        1163675754,
+        1118084723
+      ],
+      "samples_ts": [
+        115.944,
+        112.984,
+        101.565,
+        109.996,
+        114.481
+      ]
+    },
+    {
+      "build_commit": "7c4649f",
+      "build_number": 2,
+      "cpu_info": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+      "gpu_info": "",
+      "backends": "CPU",
+      "model_filename": "Hy-MT2 1.8B / native",
+      "model_type": "hunyuan-dense 1.8B STQ1_0 - ternary structured 3:4",
+      "model_size": 601474080,
+      "model_n_params": 1791080448,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "n_threads": 4,
+      "cpu_mask": "0x0",
+      "cpu_strict": false,
+      "poll": 50,
+      "type_k": "f16",
+      "type_v": "f16",
+      "n_gpu_layers": 0,
+      "n_cpu_moe": 0,
+      "split_mode": "layer",
+      "main_gpu": 0,
+      "no_kv_offload": false,
+      "flash_attn": 0,
+      "devices": "auto",
+      "tensor_split": "0.00",
+      "tensor_buft_overrides": "none",
+      "load_mode": "mmap",
+      "embeddings": false,
+      "no_op_offload": 0,
+      "no_host": false,
+      "fit_target": 0,
+      "fit_min_ctx": 0,
+      "n_prompt": 0,
+      "n_gen": 40,
+      "n_depth": 0,
+      "test_time": "2026-12-06T19:06:58Z",
+      "avg_ns": 1385861947,
+      "stddev_ns": 115181347,
+      "avg_ts": 29.026805,
+      "stddev_ts": 2.46628,
+      "samples_ns": [
+        1255344239,
+        1270112942,
+        1460927789,
+        1505700627,
+        1437224139
+      ],
+      "samples_ts": [
+        31.8638,
+        31.4933,
+        27.3799,
+        26.5657,
+        27.8314
+      ]
+    }
+  ],
+  "indexexec_source_commit": "b2e6dd5",
+  "runtime_source_commit": "7c4649f",
+  "bench_binary_sha256": "b95ded5621ea84a2590b86362b74cc26b93dd8287e988bb0b2e387e0b1939d05"
+}
