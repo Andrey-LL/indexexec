@@ -1,0 +1,6 @@
+IndexExec
+Copyright 2026 Andrey-LL
+
+The Apache License 2.0 in this repository applies to original IndexExec-specific contributions and project documentation. It does not replace the licenses of inherited or third-party components.
+
+This source tree is derived from GGML and related source families. The exact upstream base revision has not been established; see docs/UPSTREAM.md. The original root GGML MIT license is preserved at licenses/LICENSE-GGML-MIT.txt. Keep all source-file copyright and license notices.
